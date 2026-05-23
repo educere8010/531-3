@@ -1,0 +1,1767 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>531 Project 3 - 에듀케레 영수학원</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: #f5f5f0;
+    color: #1a2744;
+    line-height: 1.7;
+  }
+  .container { display: flex; min-height: 100vh; }
+
+  /* Sidebar */
+  .sidebar {
+    width: 280px;
+    background: linear-gradient(180deg, #1a2744 0%, #2a3a5c 100%);
+    color: #fff;
+    padding: 32px 20px;
+    position: fixed;
+    height: 100vh;
+    overflow-y: auto;
+    box-shadow: 4px 0 12px rgba(0,0,0,0.1);
+  }
+  .sidebar-header {
+    text-align: center;
+    padding-bottom: 24px;
+    border-bottom: 2px solid #c8a84b;
+    margin-bottom: 24px;
+  }
+  .sidebar-header .academy {
+    font-family: 'Playfair Display', serif;
+    font-size: 13px;
+    color: #c8a84b;
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+  }
+  .sidebar-header .academy-kr {
+    font-size: 17px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 14px;
+  }
+  .sidebar-header .project-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 900;
+    color: #fff;
+    letter-spacing: 1px;
+  }
+  .sidebar-header .project-sub {
+    font-size: 12px;
+    color: #c8a84b;
+    margin-top: 6px;
+    letter-spacing: 1px;
+  }
+  .passage-list { list-style: none; }
+  .passage-item {
+    padding: 14px 16px;
+    margin-bottom: 8px;
+    background: rgba(255,255,255,0.05);
+    border-left: 3px solid transparent;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    color: #d8dde8;
+    font-size: 14px;
+  }
+  .passage-item:hover {
+    background: rgba(200,168,75,0.15);
+    border-left-color: #c8a84b;
+    color: #fff;
+  }
+  .passage-item.active {
+    background: rgba(200,168,75,0.25);
+    border-left-color: #c8a84b;
+    color: #fff;
+    font-weight: 500;
+  }
+  .passage-item .num {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    color: #c8a84b;
+    margin-right: 8px;
+  }
+
+  /* Main content */
+  .main {
+    margin-left: 280px;
+    flex: 1;
+    padding: 40px 48px;
+    max-width: 1100px;
+  }
+  .passage-content { display: none; }
+  .passage-content.active { display: block; }
+
+  .passage-header {
+    border-bottom: 3px solid #1a2744;
+    padding-bottom: 20px;
+    margin-bottom: 28px;
+  }
+  .passage-header .num-badge {
+    display: inline-block;
+    background: #1a2744;
+    color: #c8a84b;
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 14px;
+    margin-bottom: 12px;
+    letter-spacing: 1px;
+  }
+  .passage-header h1 {
+    font-size: 28px;
+    color: #1a2744;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .passage-header .subtitle {
+    font-family: 'EB Garamond', serif;
+    font-style: italic;
+    color: #c8a84b;
+    font-size: 16px;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 24px;
+    border-bottom: 2px solid #d8dde8;
+  }
+  .tab-btn {
+    padding: 12px 18px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: #6b7280;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s ease;
+  }
+  .tab-btn:hover { color: #1a2744; }
+  .tab-btn.active {
+    color: #1a2744;
+    border-bottom-color: #c8a84b;
+    font-weight: 700;
+  }
+
+  .tab-content { display: none; padding: 16px 0; }
+  .tab-content.active { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* 전문 (Full Text) */
+  .fulltext-box {
+    background: #fff;
+    border: 1px solid #ccc;
+    border-left: 5px solid #2e75b6;
+    padding: 28px 32px;
+    border-radius: 4px;
+    font-family: 'EB Garamond', serif;
+    font-size: 17pt;
+    line-height: 1.9;
+    color: #2c3e50;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+
+  /* 문장분석 */
+  .sentence-block {
+    margin-bottom: 28px;
+    padding-bottom: 24px;
+    border-bottom: 1px dashed #d8dde8;
+  }
+  .sentence-block:last-child { border-bottom: none; }
+  .sentence-num {
+    display: inline-block;
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: #c8a84b;
+    margin-bottom: 10px;
+  }
+  .eng-box {
+    background: #fff;
+    border: 1px solid #ccc;
+    border-left: 4px solid #2e75b6;
+    padding: 14px 18px;
+    border-radius: 4px;
+    font-family: 'EB Garamond', serif;
+    font-size: 17px;
+    line-height: 1.7;
+    margin-bottom: 12px;
+    color: #2c3e50;
+  }
+  .slash-reading {
+    background: #fafaf5;
+    padding: 12px 16px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+    font-family: 'EB Garamond', serif;
+    font-size: 15px;
+    color: #4a5568;
+    line-height: 1.8;
+  }
+  .ko-translation {
+    padding: 8px 16px;
+    color: #1a2744;
+    font-size: 14px;
+    margin-bottom: 14px;
+    line-height: 1.8;
+  }
+  .grammar-list {
+    background: #fff8e1;
+    border-left: 3px solid #c8a84b;
+    padding: 12px 18px;
+    border-radius: 4px;
+    font-size: 13.5px;
+    line-height: 1.9;
+    color: #5a4a1a;
+  }
+  .grammar-item { margin-bottom: 6px; }
+  .grammar-item:last-child { margin-bottom: 0; }
+  .grammar-item .label { font-weight: 700; color: #7f6000; }
+
+  /* 핵심단어 */
+  .word-list { display: flex; flex-direction: column; gap: 10px; }
+  .word-item {
+    background: #e2efda;
+    border-left: 4px solid #375623;
+    padding: 12px 18px;
+    border-radius: 4px;
+    color: #375623;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  .word-item .word {
+    font-family: 'EB Garamond', serif;
+    font-weight: 700;
+    font-size: 16px;
+    color: #1a2744;
+  }
+  .word-item .pos {
+    font-style: italic;
+    color: #2e75b6;
+    margin: 0 6px;
+  }
+  .word-item .meaning { color: #375623; font-weight: 500; }
+  .word-item .derivatives {
+    color: #6b7280;
+    font-size: 13px;
+    margin-top: 4px;
+    display: block;
+  }
+
+  /* 전문해석 */
+  .translation-box {
+    background: #fff;
+    border: 1px solid #d8dde8;
+    border-left: 5px solid #c8a84b;
+    padding: 24px 28px;
+    border-radius: 4px;
+    font-size: 15px;
+    line-height: 2;
+    color: #1a2744;
+  }
+
+  /* 주제·요지 */
+  .topic-card {
+    background: #fff;
+    border: 1px solid #d8dde8;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+    border-radius: 4px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+  }
+  .topic-card h3 {
+    font-size: 15px;
+    color: #c8a84b;
+    margin-bottom: 10px;
+    font-family: 'Playfair Display', serif;
+    letter-spacing: 1px;
+  }
+  .topic-card .topic-content {
+    font-size: 15px;
+    color: #1a2744;
+    line-height: 1.8;
+  }
+  .structure-flow {
+    background: #fff;
+    border: 1px solid #d8dde8;
+    padding: 20px 24px;
+    border-radius: 4px;
+  }
+  .structure-step {
+    padding: 10px 14px;
+    background: #f5f5f0;
+    border-left: 3px solid #2e75b6;
+    margin-bottom: 8px;
+    border-radius: 4px;
+    font-size: 14px;
+  }
+  .structure-step .step-label {
+    font-family: 'Playfair Display', serif;
+    color: #2e75b6;
+    font-weight: 700;
+    margin-right: 8px;
+  }
+
+  /* 배경지식 */
+  .bg-knowledge {
+    background: #fff;
+    border: 1px solid #d8dde8;
+    border-left: 5px solid #2e75b6;
+    padding: 22px 28px;
+    border-radius: 4px;
+    font-size: 14.5px;
+    line-height: 2;
+    color: #1a2744;
+  }
+  .bg-knowledge h4 {
+    color: #2e75b6;
+    font-size: 15px;
+    margin-bottom: 10px;
+    margin-top: 16px;
+  }
+  .bg-knowledge h4:first-child { margin-top: 0; }
+  .bg-knowledge p { margin-bottom: 10px; }
+
+  /* 변형문제 */
+  .quiz-block {
+    background: #fff;
+    border: 1px solid #d8dde8;
+    border-radius: 6px;
+    padding: 20px 24px;
+    margin-bottom: 22px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+  }
+  .quiz-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #1a2744;
+  }
+  .quiz-num {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    color: #1a2744;
+    font-size: 17px;
+  }
+  .quiz-type {
+    background: #1a2744;
+    color: #c8a84b;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+  .quiz-question {
+    font-size: 14.5px;
+    margin-bottom: 14px;
+    color: #1a2744;
+    line-height: 1.8;
+  }
+  .quiz-passage {
+    background: #fafaf5;
+    border-left: 3px solid #c8a84b;
+    padding: 12px 16px;
+    margin: 10px 0;
+    font-family: 'EB Garamond', serif;
+    font-size: 14.5px;
+    line-height: 1.8;
+    color: #2c3e50;
+  }
+  .quiz-options { display: flex; flex-direction: column; gap: 8px; }
+  .quiz-option {
+    padding: 10px 16px;
+    background: #f5f5f0;
+    border: 1px solid #d8dde8;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.2s ease;
+    color: #1a2744;
+  }
+  .quiz-option:hover { background: #e8eef5; border-color: #2e75b6; }
+  .quiz-option.correct { background: #d4edda; border-color: #28a745; color: #155724; font-weight: 600; }
+  .quiz-option.wrong { background: #f8d7da; border-color: #dc3545; color: #721c24; }
+  .quiz-option .opt-num { font-weight: 700; color: #c8a84b; margin-right: 8px; }
+  .quiz-feedback {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 4px;
+    font-size: 13.5px;
+    display: none;
+  }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.correct { background: #d4edda; color: #155724; border-left: 3px solid #28a745; }
+  .quiz-feedback.wrong { background: #f8d7da; color: #721c24; border-left: 3px solid #dc3545; }
+  .reset-btn {
+    margin-top: 10px;
+    background: #fff;
+    border: 1px solid #c8a84b;
+    color: #c8a84b;
+    padding: 5px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .reset-btn:hover { background: #c8a84b; color: #fff; }
+
+  /* 서술형 */
+  .essay-block {
+    background: #fff;
+    border: 1px solid #d8dde8;
+    border-left: 4px solid #c8a84b;
+    border-radius: 6px;
+    padding: 20px 24px;
+    margin-bottom: 18px;
+  }
+  .essay-block .essay-label {
+    background: #c8a84b;
+    color: #fff;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    display: inline-block;
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+  }
+  .essay-block .essay-question {
+    font-size: 14.5px;
+    line-height: 1.8;
+    margin-bottom: 12px;
+    color: #1a2744;
+  }
+  .essay-block .essay-condition {
+    background: #fff8e1;
+    border-left: 3px solid #c8a84b;
+    padding: 8px 12px;
+    font-size: 13px;
+    color: #7f6000;
+    margin-bottom: 12px;
+    border-radius: 4px;
+  }
+  .essay-block textarea {
+    width: 100%;
+    min-height: 100px;
+    padding: 12px;
+    border: 1px solid #d8dde8;
+    border-radius: 4px;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 14px;
+    line-height: 1.7;
+    resize: vertical;
+  }
+  .essay-block textarea:focus { outline: none; border-color: #2e75b6; }
+  .toggle-btn {
+    margin-top: 10px;
+    background: #1a2744;
+    color: #c8a84b;
+    border: none;
+    padding: 7px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .toggle-btn:hover { background: #2a3a5c; }
+  .model-answer {
+    display: none;
+    margin-top: 12px;
+    padding: 14px 16px;
+    background: #e2efda;
+    border-left: 4px solid #375623;
+    border-radius: 4px;
+    font-size: 13.5px;
+    line-height: 1.8;
+    color: #375623;
+  }
+  .model-answer.show { display: block; }
+  .model-answer .ma-label { font-weight: 700; color: #375623; margin-bottom: 6px; display: block; }
+
+  /* 반응형 */
+  @media (max-width: 900px) {
+    .sidebar { width: 240px; padding: 24px 16px; }
+    .main { margin-left: 240px; padding: 28px 24px; }
+    .passage-header h1 { font-size: 22px; }
+    .fulltext-box { font-size: 14pt; padding: 20px; }
+  }
+  @media (max-width: 640px) {
+    .container { flex-direction: column; }
+    .sidebar { position: relative; width: 100%; height: auto; }
+    .main { margin-left: 0; padding: 20px 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="academy">EDUCERE ACADEMY</div>
+      <div class="academy-kr">에듀케레 영수학원</div>
+      <div class="project-title">531 Project</div>
+      <div class="project-sub">VOL. 3 — Reading Analysis</div>
+    </div>
+    <ul class="passage-list">
+      <li class="passage-item active" onclick="showPassage(1)"><span class="num">3-1.</span>Breakfast &amp; Performance</li>
+      <li class="passage-item" onclick="showPassage(2)"><span class="num">3-2.</span>Self-Perception by Gender</li>
+      <li class="passage-item" onclick="showPassage(3)"><span class="num">3-3.</span>Habits &amp; Mental Guard</li>
+      <li class="passage-item" onclick="showPassage(4)"><span class="num">3-4.</span>Knowledge Sharing Barriers</li>
+    </ul>
+  </aside>
+  <main class="main">
+    <!-- ============ PASSAGE 1 (원본 3-3 Breakfast) ============ -->
+    <section class="passage-content active" id="passage-1">
+      <div class="passage-header">
+        <span class="num-badge">3-1</span>
+        <h1>Breakfast and Performance</h1>
+        <div class="subtitle">An Experimental Study on Breakfast and Mental Function</div>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="showTab(1,1)">① 전문</button>
+        <button class="tab-btn" onclick="showTab(1,2)">② 문장분석</button>
+        <button class="tab-btn" onclick="showTab(1,3)">③ 핵심단어·표현</button>
+        <button class="tab-btn" onclick="showTab(1,4)">④ 전문해석</button>
+        <button class="tab-btn" onclick="showTab(1,5)">⑤ 주제·요지</button>
+        <button class="tab-btn" onclick="showTab(1,6)">⑥ 배경지식</button>
+        <button class="tab-btn" onclick="showTab(1,7)">⑦ 변형문제</button>
+      </div>
+
+      <!-- Tab 1: 전문 -->
+      <div class="tab-content active" id="p1-tab1">
+        <div class="fulltext-box">
+          In a recent study, participants included both males and females ranging in age from 12 to 83. During the experiment, they were given a variety of breakfasts, and sometimes they had to skip breakfast completely. Special tests, including blood tests and endurance tests, were set up to analyze how well their bodies functioned when they had eaten a certain kind of breakfast. The results showed that if people eat an adequate breakfast, they will work more productively than if they skip breakfast or eat a very poor breakfast. This fact appears to be especially true if a person&rsquo;s work involves mental activity. The study showed that if schoolchildren eat fruit, eggs, bread, and milk before going to school, they will learn more quickly and will be able to concentrate on their lessons for a longer period of time than if their breakfast diet is inadequate.
+        </div>
+      </div>
+
+      <!-- Tab 2: 문장분석 -->
+      <div class="tab-content" id="p1-tab2">
+        <div class="fulltext-box" style="margin-bottom:24px;">
+          In a recent study, participants included both males and females ranging in age from 12 to 83. During the experiment, they were given a variety of breakfasts, and sometimes they had to skip breakfast completely. Special tests, including blood tests and endurance tests, were set up to analyze how well their bodies functioned when they had eaten a certain kind of breakfast. The results showed that if people eat an adequate breakfast, they will work more productively than if they skip breakfast or eat a very poor breakfast. This fact appears to be especially true if a person&rsquo;s work involves mental activity. The study showed that if schoolchildren eat fruit, eggs, bread, and milk before going to school, they will learn more quickly and will be able to concentrate on their lessons for a longer period of time than if their breakfast diet is inadequate.
+        </div>
+
+        <div class="sentence-block">
+          <div class="sentence-num">①</div>
+          <div class="eng-box">In a recent study, participants included both males and females ranging in age from 12 to 83.</div>
+          <div class="slash-reading">In a recent study, / participants included / both males and females / ranging in age / from 12 to 83.</div>
+          <div class="ko-translation">최근의 한 연구에서, / 참가자들은 포함했다 / 남성과 여성 모두를 / 연령 범위가 / 12세에서 83세까지의.</div>
+          <div class="grammar-list">
+            <div class="grammar-item"><span class="label">◆ 현재분사 후치수식:</span> <span class="label">▶</span> males and females <strong>ranging</strong> in age from 12 to 83 <span class="label">★</span> 명사 뒤 분사구가 명사 수식 (어법 출제)</div>
+            <div class="grammar-item"><span class="label">◆ both A and B 병렬구조:</span> <span class="label">▶</span> <strong>both</strong> males <strong>and</strong> females <span class="label">★</span> 두 대상을 동시에 포함하는 상관접속사</div>
+            <div class="grammar-item"><span class="label">◆ range in age from A to B:</span> <span class="label">▶</span> ranging in age <strong>from</strong> 12 <strong>to</strong> 83 <span class="label">★</span> &ldquo;연령이 ~에서 ~까지 분포하다&rdquo; 빈출 표현</div>
+          </div>
+        </div>
+
+        <div class="sentence-block">
+          <div class="sentence-num">②</div>
+          <div class="eng-box">During the experiment, they were given a variety of breakfasts, and sometimes they had to skip breakfast completely.</div>
+          <div class="slash-reading">During the experiment, / they were given / a variety of breakfasts, / and sometimes / they had to skip breakfast / completely.</div>
+          <div class="ko-translation">실험 동안 / 그들은 받았다 / 다양한 아침 식사를, / 그리고 때때로 / 그들은 아침을 거르야 했다 / 완전히.</div>
+          <div class="grammar-list">
+            <div class="grammar-item"><span class="label">◆ 4형식 수동태:</span> <span class="label">▶</span> they <strong>were given</strong> a variety of breakfasts <span class="label">★</span> give A B 구문에서 간접목적어가 주어로 (어법 핵심)</div>
+            <div class="grammar-item"><span class="label">◆ a variety of + 복수명사:</span> <span class="label">▶</span> a variety <strong>of breakfasts</strong> <span class="label">★</span> &ldquo;다양한 ~&rdquo; 복수명사와 결합</div>
+            <div class="grammar-item"><span class="label">◆ had to + 동사원형:</span> <span class="label">▶</span> they <strong>had to skip</strong> <span class="label">★</span> must의 과거형, &ldquo;~해야 했다&rdquo;</div>
+          </div>
+        </div>
+
+        <div class="sentence-block">
+          <div class="sentence-num">③</div>
+          <div class="eng-box">Special tests, including blood tests and endurance tests, were set up to analyze how well their bodies functioned when they had eaten a certain kind of breakfast.</div>
+          <div class="slash-reading">Special tests, / including blood tests and endurance tests, / were set up / to analyze / how well their bodies functioned / when they had eaten / a certain kind of breakfast.</div>
+          <div class="ko-translation">특별한 검사들이 / 혈액 검사와 지구력 검사를 포함하여, / 마련되었다 / 분석하기 위해 / 그들의 신체가 얼마나 잘 기능하는지를 / 그들이 먹었을 때 / 특정 종류의 아침 식사를.</div>
+          <div class="grammar-list">
+            <div class="grammar-item"><span class="label">◆ 간접의문문 어순:</span> <span class="label">▶</span> to analyze <strong>how well their bodies functioned</strong> <span class="label">★</span> 의문사+주어+동사 어순 (어법 출제)</div>
+            <div class="grammar-item"><span class="label">◆ 과거완료(had p.p.):</span> <span class="label">▶</span> when they <strong>had eaten</strong> <span class="label">★</span> 주절 시점(과거)보다 앞선 사건 표현</div>
+            <div class="grammar-item"><span class="label">◆ 수동태 + to부정사:</span> <span class="label">▶</span> were set up <strong>to analyze</strong> <span class="label">★</span> &ldquo;~하기 위해 마련되다&rdquo; 목적의 부사적 용법</div>
+            <div class="grammar-item"><span class="label">◆ 삽입구(including):</span> <span class="label">▶</span> Special tests, <strong>including ~ tests,</strong> were <span class="label">★</span> 주어와 동사 사이 삽입구, 수일치는 본주어(tests)에</div>
+          </div>
+        </div>
+
+        <div class="sentence-block">
+          <div class="sentence-num">④</div>
+          <div class="eng-box">The results showed that if people eat an adequate breakfast, they will work more productively than if they skip breakfast or eat a very poor breakfast.</div>
+          <div class="slash-reading">The results showed / that / if people eat an adequate breakfast, / they will work / more productively / than if they skip breakfast / or eat a very poor breakfast.</div>
+          <div class="ko-translation">그 결과는 보여주었다 / ~을 / 만약 사람들이 적절한 아침을 먹으면, / 그들이 일할 것이라고 / 더 생산적으로 / 그들이 아침을 거르거나 / 매우 부실한 아침을 먹는 것보다.</div>
+          <div class="grammar-list">
+            <div class="grammar-item"><span class="label">◆ 명사절 접속사 that:</span> <span class="label">▶</span> showed <strong>that</strong> if people eat~ <span class="label">★</span> showed의 목적어절을 이끄는 접속사 (생략 가능)</div>
+            <div class="grammar-item"><span class="label">◆ 조건부사절 if:</span> <span class="label">▶</span> <strong>if</strong> people eat~, they will work <span class="label">★</span> 조건절 현재시제 + 주절 미래시제 (시제 일치)</div>
+            <div class="grammar-item"><span class="label">◆ 비교급 부사 + than:</span> <span class="label">▶</span> work <strong>more productively than</strong> <span class="label">★</span> 부사 비교급, productively를 수식</div>
+          </div>
+        </div>
+
+        <div class="sentence-block">
+          <div class="sentence-num">⑤</div>
+          <div class="eng-box">This fact appears to be especially true if a person&rsquo;s work involves mental activity.</div>
+          <div class="slash-reading">This fact / appears to be / especially true / if a person&rsquo;s work / involves mental activity.</div>
+          <div class="ko-translation">이 사실은 / ~인 것처럼 보인다 / 특히 사실인 / 만약 어떤 사람의 일이 / 정신적 활동을 수반한다면.</div>
+          <div class="grammar-list">
+            <div class="grammar-item"><span class="label">◆ appear to + 동사원형:</span> <span class="label">▶</span> This fact <strong>appears to be</strong> true <span class="label">★</span> &ldquo;~인 것 같다&rdquo; seem to와 동의표현</div>
+            <div class="grammar-item"><span class="label">◆ 부사 especially의 위치:</span> <span class="label">▶</span> to be <strong>especially</strong> true <span class="label">★</span> 형용사를 수식하는 부사, &ldquo;특히&rdquo;</div>
+            <div class="grammar-item"><span class="label">◆ 조건부사절 if:</span> <span class="label">▶</span> <strong>if</strong> a person&rsquo;s work involves <span class="label">★</span> 일반적 진리를 다루는 조건절 (현재시제)</div>
+          </div>
+        </div>
+
+        <div class="sentence-block">
+          <div class="sentence-num">⑥</div>
+          <div class="eng-box">The study showed that if schoolchildren eat fruit, eggs, bread, and milk before going to school, they will learn more quickly and will be able to concentrate on their lessons for a longer period of time than if their breakfast diet is inadequate.</div>
+          <div class="slash-reading">The study showed / that / if schoolchildren eat fruit, eggs, bread, and milk / before going to school, / they will learn more quickly / and will be able to concentrate / on their lessons / for a longer period of time / than if their breakfast diet is inadequate.</div>
+          <div class="ko-translation">그 연구는 보여주었다 / ~을 / 학생들이 과일, 계란, 빵, 우유를 먹으면 / 학교 가기 전에, / 그들은 더 빨리 배울 것이고 / 집중할 수 있을 것이라고 / 자신들의 수업에 / 더 긴 시간 동안 / 그들의 아침 식단이 부적절한 경우보다.</div>
+          <div class="grammar-list">
+            <div class="grammar-item"><span class="label">◆ 명사절 that + 조건절:</span> <span class="label">▶</span> showed <strong>that if</strong> schoolchildren eat <span class="label">★</span> that절 안에 if조건절 내포 구조</div>
+            <div class="grammar-item"><span class="label">◆ 전치사 before + 동명사:</span> <span class="label">▶</span> <strong>before going</strong> to school <span class="label">★</span> 전치사 뒤에는 동명사 (어법 출제)</div>
+            <div class="grammar-item"><span class="label">◆ be able to + 동사원형:</span> <span class="label">▶</span> will <strong>be able to</strong> concentrate <span class="label">★</span> can의 미래형, 조동사 두 개 연속 불가</div>
+            <div class="grammar-item"><span class="label">◆ 비교급 병렬구조:</span> <span class="label">▶</span> learn <strong>more quickly</strong> and concentrate <strong>for a longer period</strong> <span class="label">★</span> 두 비교급이 and로 병렬 연결</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: 핵심단어 -->
+      <div class="tab-content" id="p1-tab3">
+        <div class="word-list">
+          <div class="word-item"><span class="word">participant</span><span class="pos">n.</span><span class="meaning">참가자, 참여자</span><span class="derivatives">파생어: participate (v.) 참가하다 / participation (n.) 참여</span></div>
+          <div class="word-item"><span class="word">range</span><span class="pos">v.</span><span class="meaning">(범위가) ~에 이르다, 분포하다</span><span class="derivatives">파생어: range (n.) 범위 / ranging (현재분사)</span></div>
+          <div class="word-item"><span class="word">a variety of</span><span class="pos">phr.</span><span class="meaning">다양한 ~</span><span class="derivatives">파생어: various (adj.) 다양한 / variety (n.) 다양성</span></div>
+          <div class="word-item"><span class="word">skip</span><span class="pos">v.</span><span class="meaning">거르다, 건너뛰다</span><span class="derivatives">파생어: skip breakfast 아침을 거르다</span></div>
+          <div class="word-item"><span class="word">endurance</span><span class="pos">n.</span><span class="meaning">지구력, 인내</span><span class="derivatives">파생어: endure (v.) 견디다 / enduring (adj.) 지속되는</span></div>
+          <div class="word-item"><span class="word">set up</span><span class="pos">phr.v.</span><span class="meaning">마련하다, 설치하다</span><span class="derivatives">파생어: set-up (n.) 설정, 구조</span></div>
+          <div class="word-item"><span class="word">analyze</span><span class="pos">v.</span><span class="meaning">분석하다</span><span class="derivatives">파생어: analysis (n.) 분석 / analytical (adj.) 분석적인</span></div>
+          <div class="word-item"><span class="word">function</span><span class="pos">v.</span><span class="meaning">기능하다, 작동하다</span><span class="derivatives">파생어: function (n.) 기능 / functional (adj.) 기능적인</span></div>
+          <div class="word-item"><span class="word">adequate</span><span class="pos">adj.</span><span class="meaning">적절한, 충분한</span><span class="derivatives">파생어: adequately (adv.) 적절히 / adequacy (n.) 적절함</span></div>
+          <div class="word-item"><span class="word">productively</span><span class="pos">adv.</span><span class="meaning">생산적으로</span><span class="derivatives">파생어: productive (adj.) / productivity (n.) / produce (v.)</span></div>
+          <div class="word-item"><span class="word">involve</span><span class="pos">v.</span><span class="meaning">수반하다, 포함하다</span><span class="derivatives">파생어: involvement (n.) 관여 / involved (adj.) 관련된</span></div>
+          <div class="word-item"><span class="word">mental activity</span><span class="pos">n.phr.</span><span class="meaning">정신적 활동</span><span class="derivatives">파생어: mental (adj.) 정신적인 / mentally (adv.)</span></div>
+          <div class="word-item"><span class="word">concentrate on</span><span class="pos">phr.v.</span><span class="meaning">~에 집중하다</span><span class="derivatives">파생어: concentration (n.) 집중력</span></div>
+          <div class="word-item"><span class="word">inadequate</span><span class="pos">adj.</span><span class="meaning">부적절한, 불충분한</span><span class="derivatives">파생어: inadequacy (n.) / 반의어: adequate</span></div>
+        </div>
+      </div>
+
+      <!-- Tab 4: 전문해석 -->
+      <div class="tab-content" id="p1-tab4">
+        <div class="translation-box">
+          최근의 한 연구에서 참가자들은 12세에서 83세까지의 남녀 모두를 포함했다. 실험이 진행되는 동안 그들은 다양한 종류의 아침 식사를 제공받았고, 때로는 아침 식사를 완전히 거르기도 해야 했다. 혈액 검사와 지구력 검사를 포함한 특별한 검사들이 그들이 특정한 종류의 아침 식사를 먹었을 때 그들의 신체가 얼마나 잘 기능하는지를 분석하기 위해 마련되었다. 그 결과, 사람들이 적절한 아침 식사를 하면 아침을 거르거나 매우 부실한 아침을 먹었을 때보다 더 생산적으로 일한다는 사실이 드러났다. 이 사실은 특히 어떤 사람의 일이 정신적 활동을 수반할 때 더 분명하게 나타나는 것 같다. 또한 그 연구는 학생들이 학교에 가기 전에 과일, 계란, 빵, 우유를 먹으면, 아침 식단이 부실한 경우보다 더 빨리 배우고 더 오랜 시간 수업에 집중할 수 있다는 점도 보여주었다.
+        </div>
+      </div>
+
+      <!-- Tab 5: 주제·요지 -->
+      <div class="tab-content" id="p1-tab5">
+        <div class="topic-card">
+          <h3>TOPIC · 주제</h3>
+          <div class="topic-content">적절한 아침 식사가 신체 기능과 학습·업무 수행에 미치는 긍정적 영향</div>
+        </div>
+        <div class="topic-card">
+          <h3>MAIN IDEA · 요지</h3>
+          <div class="topic-content">적절한 아침 식사를 하는 사람은 그렇지 않은 사람보다 더 생산적으로 일하며, 특히 정신적 활동이 요구되는 일이나 학습 상황에서 그 효과가 두드러진다.</div>
+        </div>
+        <div class="structure-flow">
+          <h3 style="font-family:'Playfair Display',serif; color:#c8a84b; font-size:15px; margin-bottom:14px; letter-spacing:1px;">STRUCTURE · 구조 흐름</h3>
+          <div class="structure-step"><span class="step-label">[도입]</span> 12&ndash;83세 남녀를 대상으로 한 아침 식사 관련 실험 소개</div>
+          <div class="structure-step"><span class="step-label">[전개1]</span> 다양한 종류의 아침 식사 제공 및 혈액·지구력 검사 실시</div>
+          <div class="structure-step"><span class="step-label">[전개2]</span> 적절한 아침 식사를 한 경우의 생산성 향상 결과 제시</div>
+          <div class="structure-step"><span class="step-label">[결론]</span> 정신적 활동·학습 상황에서 아침 식사의 효과가 특히 크다는 결론</div>
+        </div>
+      </div>
+
+      <!-- Tab 6: 배경지식 -->
+      <div class="tab-content" id="p1-tab6">
+        <div class="bg-knowledge">
+          <h4>&ldquo;아침 식사는 하루의 가장 중요한 식사&rdquo;라는 통념</h4>
+          <p>오랫동안 영양학자들은 &lsquo;아침이 하루 식사 중 가장 중요한 끼니&rsquo;라고 강조해 왔다. 밤사이 8시간 이상 공복 상태가 지속되면 혈당이 떨어지고, 이는 뇌의 에너지원인 포도당 공급을 저해해 집중력과 기억력에 영향을 준다. 본문에서 정신 활동을 수반하는 일에서 효과가 더 크다고 언급한 것도 이러한 뇌의 포도당 의존성과 관련이 깊다.</p>
+          <h4>탄수화물·단백질·지방의 균형</h4>
+          <p>본문에서 언급된 &lsquo;과일, 계란, 빵, 우유&rsquo;는 탄수화물(빵·과일), 단백질(계란·우유), 지방(우유·계란)을 골고루 포함하는 균형식의 전형이다. 특히 단백질은 포만감을 오래 유지시키고, 복합 탄수화물은 혈당을 서서히 올려 안정적인 에너지 공급원이 된다.</p>
+          <h4>실험 설계: 통제변인과 종속변인</h4>
+          <p>본문의 연구는 &lsquo;아침 식사의 종류&rsquo;를 독립변인으로 두고, &lsquo;신체 기능(혈액 검사, 지구력 검사)&rsquo;을 종속변인으로 측정한 전형적인 실험 설계다. 12&ndash;83세라는 폭넓은 연령대를 포함함으로써 연구 결과의 일반화 가능성을 높였다.</p>
+          <h4>한국 학생들에게 시사하는 점</h4>
+          <p>한국 중·고등학생의 아침 결식률은 상당히 높은 편으로 알려져 있으며, 이는 오전 수업 집중력 저하와 직결된다. 본문은 아침 식사가 학습 효율과 직접 연결된다는 점을 실증적으로 제시하며, 학생들의 식습관 개선 필요성을 뒷받침한다.</p>
+        </div>
+      </div>
+
+      <!-- Tab 7: 변형문제 -->
+      <div class="tab-content" id="p1-tab7">
+        <!-- 객관식 1: 주제 -->
+        <div class="quiz-block" id="q1-1">
+          <div class="quiz-header"><span class="quiz-num">1번</span><span class="quiz-type">주제 추론</span></div>
+          <div class="quiz-question">윗글의 주제로 가장 적절한 것은?</div>
+          <div class="quiz-options">
+            <div class="quiz-option" onclick="check('q1-1',1,3)"><span class="opt-num">①</span>아침 식사 메뉴 구성에 따른 영양소 균형의 중요성</div>
+            <div class="quiz-option" onclick="check('q1-1',2,3)"><span class="opt-num">②</span>연령대별로 달라지는 아침 식사 선호도의 차이</div>
+            <div class="quiz-option" onclick="check('q1-1',3,3)"><span class="opt-num">③</span>적절한 아침 식사가 업무 및 학습 능률에 미치는 영향</div>
+            <div class="quiz-option" onclick="check('q1-1',4,3)"><span class="opt-num">④</span>지구력 향상을 위한 운동 전 식단 관리 전략</div>
+            <div class="quiz-option" onclick="check('q1-1',5,3)"><span class="opt-num">⑤</span>학생들의 학업 성취도를 결정하는 다양한 요인</div>
+          </div>
+          <div class="quiz-feedback" id="fb-q1-1">정답은 ③번입니다. 본문은 적절한 아침 식사가 생산성과 학습 집중력 향상에 미치는 영향을 실험 결과로 제시하고 있습니다.</div>
+          <button class="reset-btn" onclick="resetQuiz('q1-1',3)">↺ 다시 풀기</button>
+        </div>
+
+        <!-- 객관식 2: 빈칸 -->
+        <div class="quiz-block" id="q1-2">
+          <div class="quiz-header"><span class="quiz-num">2번</span><span class="quiz-type">빈칸 추론</span></div>
+          <div class="quiz-question">윗글의 빈칸에 들어갈 말로 가장 적절한 것은?</div>
+          <div class="quiz-passage">The results showed that if people eat an adequate breakfast, they will work more productively than if they skip breakfast or eat a very poor breakfast. This fact appears to be especially true if a person&rsquo;s work involves ____________.</div>
+          <div class="quiz-options">
+            <div class="quiz-option" onclick="check('q1-2',1,2)"><span class="opt-num">①</span>physical labor</div>
+            <div class="quiz-option" onclick="check('q1-2',2,2)"><span class="opt-num">②</span>mental activity</div>
+            <div class="quiz-option" onclick="check('q1-2',3,2)"><span class="opt-num">③</span>social interaction</div>
+            <div class="quiz-option" onclick="check('q1-2',4,2)"><span class="opt-num">④</span>repetitive tasks</div>
+            <div class="quiz-option" onclick="check('q1-2',5,2)"><span class="opt-num">⑤</span>creative thinking</div>
+          </div>
+          <div class="quiz-feedback" id="fb-q1-2">정답은 ②번입니다. 본문은 정신 활동(mental activity)을 수반하는 일에서 아침 식사의 효과가 특히 크다고 명시하고 있습니다.</div>
+          <button class="reset-btn" onclick="resetQuiz('q1-2',2)">↺ 다시 풀기</button>
+        </div>
+
+        <!-- 객관식 3: 어법 -->
+        <div class="quiz-block" id="q1-3">
+          <div class="quiz-header"><span class="quiz-num">3번</span><span class="quiz-type">어법 오류</span></div>
+          <div class="quiz-question">밑줄 친 부분 중, 어법상 틀린 것은?</div>
+          <div class="quiz-passage">During the experiment, they <strong>① gave</strong> a variety of breakfasts, and sometimes they had to skip breakfast completely. Special tests, including blood tests and endurance tests, <strong>② were set up</strong> to analyze how <strong>③ well</strong> their bodies functioned when they had eaten a certain kind of breakfast. The results showed that if people eat an adequate breakfast, they will work more <strong>④ productively</strong> than if they skip breakfast. The study showed <strong>⑤ that</strong> if schoolchildren eat fruit, eggs, bread, and milk, they will learn more quickly.</div>
+          <div class="quiz-options">
+            <div class="quiz-option" onclick="check('q1-3',1,1)"><span class="opt-num">①</span>gave</div>
+            <div class="quiz-option" onclick="check('q1-3',2,1)"><span class="opt-num">②</span>were set up</div>
+            <div class="quiz-option" onclick="check('q1-3',3,1)"><span class="opt-num">③</span>well</div>
+            <div class="quiz-option" onclick="check('q1-3',4,1)"><span class="opt-num">④</span>productively</div>
+            <div class="quiz-option" onclick="check('q1-3',5,1)"><span class="opt-num">⑤</span>that</div>
+          </div>
+          <div class="quiz-feedback" id="fb-q1-3">정답은 ①번입니다. 참가자들이 아침 식사를 &lsquo;받은&rsquo; 것이므로 능동태 gave가 아니라 수동태 were given이 되어야 합니다.</div>
+          <button class="reset-btn" onclick="resetQuiz('q1-3',1)">↺ 다시 풀기</button>
+        </div>
+
+        <!-- 객관식 4: 내용불일치 -->
+        <div class="quiz-block" id="q1-4">
+          <div class="quiz-header"><span class="quiz-num">4번</span><span class="quiz-type">내용 불일치</span></div>
+          <div class="quiz-question">윗글의 내용과 일치하지 않는 것은?</div>
+          <div class="quiz-options">
+            <div class="quiz-option" onclick="check('q1-4',1,4)"><span class="opt-num">①</span>실험 참가자에는 12세부터 83세까지의 남녀가 포함되었다.</div>
+            <div class="quiz-option" onclick="check('q1-4',2,4)"><span class="opt-num">②</span>참가자들은 때때로 아침을 완전히 거르기도 했다.</div>
+            <div class="quiz-option" onclick="check('q1-4',3,4)"><span class="opt-num">③</span>혈액 검사와 지구력 검사가 신체 기능 분석을 위해 사용되었다.</div>
+            <div class="quiz-option" onclick="check('q1-4',4,4)"><span class="opt-num">④</span>육체노동을 하는 사람일수록 아침 식사의 효과가 더 두드러진다.</div>
+            <div class="quiz-option" onclick="check('q1-4',5,4)"><span class="opt-num">⑤</span>적절한 아침을 먹은 학생은 더 빠르게 배우고 오래 집중할 수 있다.</div>
+          </div>
+          <div class="quiz-feedback" id="fb-q1-4">정답은 ④번입니다. 본문은 정신적 활동(mental activity)을 수반하는 일에서 효과가 특히 크다고 했지, 육체노동에서 효과가 크다고 하지 않았습니다.</div>
+          <button class="reset-btn" onclick="resetQuiz('q1-4',4)">↺ 다시 풀기</button>
+        </div>
+
+        <!-- 객관식 5: 글의 순서 -->
+        <div class="quiz-block" id="q1-5">
+          <div class="quiz-header"><span class="quiz-num">5번</span><span class="quiz-type">글의 순서</span></div>
+          <div class="quiz-question">주어진 글 다음에 이어질 글의 순서로 가장 적절한 것은?</div>
+          <div class="quiz-passage">
+            <strong>[주어진 글]</strong> In a recent study, participants included both males and females ranging in age from 12 to 83.<br><br>
+            <strong>(A)</strong> The results showed that if people eat an adequate breakfast, they will work more productively than if they skip breakfast or eat a very poor breakfast. This fact appears to be especially true if a person&rsquo;s work involves mental activity.<br><br>
+            <strong>(B)</strong> During the experiment, they were given a variety of breakfasts, and sometimes they had to skip breakfast completely.<br><br>
+            <strong>(C)</strong> Special tests, including blood tests and endurance tests, were set up to analyze how well their bodies functioned when they had eaten a certain kind of breakfast.
+          </div>
+          <div class="quiz-options">
+            <div class="quiz-option" onclick="check('q1-5',1,3)"><span class="opt-num">①</span>(A) - (B) - (C)</div>
+            <div class="quiz-option" onclick="check('q1-5',2,3)"><span class="opt-num">②</span>(A) - (C) - (B)</div>
+            <div class="quiz-option" onclick="check('q1-5',3,3)"><span class="opt-num">③</span>(B) - (C) - (A)</div>
+            <div class="quiz-option" onclick="check('q1-5',4,3)"><span class="opt-num">④</span>(C) - (A) - (B)</div>
+            <div class="quiz-option" onclick="check('q1-5',5,3)"><span class="opt-num">⑤</span>(C) - (B) - (A)</div>
+          </div>
+          <div class="quiz-feedback" id="fb-q1-5">정답은 ③번입니다. 참가자 소개 → (B) 실험 진행 → (C) 검사 실시 → (A) 결과 제시의 자연스러운 흐름입니다.</div>
+          <button class="reset-btn" onclick="resetQuiz('q1-5',3)">↺ 다시 풀기</button>
+        </div>
+
+        <!-- 서술형 1 -->
+        <div class="essay-block">
+          <div class="essay-label">서술형 1 · 빈칸 요약</div>
+          <div class="essay-question">다음은 윗글의 요약문이다. 빈칸 (A)와 (B)에 들어갈 말을 본문에서 찾아 쓰시오.</div>
+          <div class="essay-condition">조건: 본문에 나온 단어를 그대로 사용할 것. (A)는 형용사 한 단어, (B)는 명사구로 작성할 것.</div>
+          <div style="background:#fafaf5; padding:14px; border-radius:4px; margin-bottom:12px; font-size:14px; line-height:1.9;">
+            A recent study found that eating an <strong>(A) __________</strong> breakfast helps people work more productively, and this effect is especially strong when the work involves <strong>(B) __________</strong>.
+          </div>
+          <textarea placeholder="(A): ____________&#10;(B): ____________&#10;&#10;여기에 답안을 작성하세요."></textarea>
+          <button class="toggle-btn" onclick="toggleAns('ans1-1')">모범답안 보기 / 숨기기</button>
+          <div class="model-answer" id="ans1-1">
+            <span class="ma-label">모범답안</span>
+            (A) adequate &nbsp; / &nbsp; (B) mental activity<br>
+            → 본문 4번째 문장의 &ldquo;eat an <strong>adequate</strong> breakfast&rdquo;와 5번째 문장의 &ldquo;work involves <strong>mental activity</strong>&rdquo;에서 확인 가능.
+          </div>
+        </div>
+
+        <!-- 서술형 2 -->
+        <div class="essay-block">
+          <div class="essay-label">서술형 2 · 영작</div>
+          <div class="essay-question">본문 내용을 바탕으로, 학생들이 학교에 가기 전에 적절한 아침을 먹어야 하는 이유 두 가지를 영어로 서술하시오.</div>
+          <div class="essay-condition">조건: 완전한 영어 문장으로 작성하되, 30단어 내외로 쓸 것. 본문의 핵심 표현(learn more quickly, concentrate)을 활용할 것.</div>
+          <textarea placeholder="여기에 영어 답안을 작성하세요. (약 30단어)"></textarea>
+          <button class="toggle-btn" onclick="toggleAns('ans1-2')">모범답안 보기 / 숨기기</button>
+          <div class="model-answer" id="ans1-2">
+            <span class="ma-label">모범답안</span>
+            <em>Schoolchildren should eat an adequate breakfast before going to school because it helps them learn more quickly and allows them to concentrate on their lessons for a longer period of time.</em><br><br>
+            → 본문 마지막 문장에서 두 가지 효과(빠른 학습 + 긴 집중)를 그대로 활용한 답안.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PASSAGE 2 (원본 3-4 Self-Perception) ============ -->
+    <section class="passage-content" id="passage-2">
+      <div class="passage-header">
+        <span class="num-badge">3-2</span>
+        <h1>Self-Perception by Gender</h1>
+        <div class="subtitle">How Men and Women Define Themselves Differently</div>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="showTab(2,1)">① 전문</button>
+        <button class="tab-btn" onclick="showTab(2,2)">② 문장분석</button>
+        <button class="tab-btn" onclick="showTab(2,3)">③ 핵심단어·표현</button>
+        <button class="tab-btn" onclick="showTab(2,4)">④ 전문해석</button>
+        <button class="tab-btn" onclick="showTab(2,5)">⑤ 주제·요지</button>
+        <button class="tab-btn" onclick="showTab(2,6)">⑥ 배경지식</button>
+        <button class="tab-btn" onclick="showTab(2,7)">⑦ 변형문제</button>
+      </div>
+
+      <!-- Tab 1: 전문 -->
+      <div class="tab-content active" id="p2-tab1">
+        <div class="fulltext-box">
+          In one fascinating study, the psychologists Stephanie Clancy and Stephen Dollinger recruited 201 college students and instructed them to collect 12 photographs that &ldquo;describe who you are as you see yourself.&rdquo; The students themselves could take the photographs, they could ask other people to take the photographs, or they could use photographs that had already been taken. Clancy and Dollinger found that male students were more likely to submit pictures that captured them engaged in an activity (such as playing a sport), displaying prized possessions (such as a car), or alone. Female students were more likely to submit pictures of themselves with other people. The authors concluded that women tend to define themselves more in terms of their relationships while men tend to define themselves more in terms of their abilities and accomplishments &mdash; terms reflective of their individuality, independence, and separateness.
+        </div>
+      </div>
+
+      <!-- Tab 2: 문장분석 -->
+      <div class="tab-content" id="p2-tab2">
+        <div class="fulltext-box" style="margin-bottom:24px;">
+          In one fascinating study, the psychologists Stephanie Clancy and Stephen Dollinger recruited 201 college students and instructed them to collect 12 photographs that &ldquo;describe who you are as you see yourself.&rdquo; The students themselves could take the photographs, they could ask other people to take the photographs, or they could use photographs that had already been taken. Clancy and Dollinger found that male students were more likely to submit pictures that captured them engaged in an activity (such as playing a sport), displaying prized possessions (such as a car), or alone. Female students were more likely to submit pictures of themselves with other people. The authors concluded that women tend to define themselves more in terms of their relationships while men tend to define themselves more in terms of their abilities and accomplishments &mdash; terms reflective of their individuality, independence, and separateness.
+        </div>
+
+        <div class="sentence-block">
+          <div class="sentence-num">①</div>
+          <div class="eng-box">In one fascinating study, the psychologists Stephanie Clancy and Stephen Dollinger recruited 201 college students and instructed them to collect 12 photographs that &ldquo;describe who you are as you see yourself.&rdquo;</div>
+          <div class="slash-reading">In one fascinating study, / the psychologists Stephanie Clancy and Stephen Dollinger / recruited 201 college students / and instructed them / to collect 12 photographs / that &ldquo;describe / who you are / as you see yourself.&rdquo;</div>
+          <div class="ko-translation">한 흥미로운 연구에서 / 심리학자 Stephanie Clancy와 Stephen Dollinger는 / 201명의 대학생을 모집했다 / 그리고 그들에게 지시했다 / 12장의 사진을 모으도록 / &ldquo;~을 묘사하는 / 당신이 누구인지를 / 당신 스스로 보는 대로.&rdquo;</div>
+          <div class="grammar-list">
+            <div class="grammar-item"><span class="label">◆ instruct + 목적어 + to부정사:</span> <span class="label">▶</span> <strong>instructed them to collect</strong> <span class="label">★</span> 5형식 동사, &ldquo;~에게 ~하도록 지시하다&rdquo;</div>
+            <div class="grammar-item"><span class="label">◆ 주격 관계대명사 that:</span> <span class="label">▶</span> photographs <strong>that</strong> describe <span class="label">★</span> 선행사 photographs 수식, 동사가 주어 없이 옴</div>
+            <div class="grammar-item"><span class="label">◆ 의문사절(명사절) who:</span> <span class="label">▶</span> describe <strong>who you are</strong> <span class="label">★</span> describe의 목적어 역할 (의문사+S+V 어순)</div>
+            <div class="grammar-item"><span class="label">◆ 접속사 as (양태):</span> <span class="label">▶</span> <strong>as</strong> you see yourself <span class="label">★</span> &ldquo;~하는 대로&rdquo; (cf. 시간/이유 as와 구별)</div>
+          </div>
+        </div>
+
+        <div class="sentence-block">
+          <div class="sentence-num">②</div>
+          <div class="eng-box">The students themselves could take the photographs, they could ask other people to take the photographs, or they could use photographs that had already been taken.</div>
+          <div class="slash-reading">The students themselves / could take the photographs, / they could ask other people / to take the photographs, / or they could use photographs / that had already been taken.</div>
+          <div class="ko-translation">학생들 스스로 / 사진을 찍을 수 있었다, / 그들은 다른 사람들에게 요청할 수 있었다 / 사진을 찍어달라고, / 혹은 그들은 사진을 사용할 수 있었다 / 이미 찍혀 있던.</div>
+          <div class="grammar-list">
+            <div class="grammar-item"><span class="label">◆ 재귀대명사 강조용법:</span> <span class="label">▶</span> The students <strong>themselves</strong> <span class="label">★</span> &ldquo;학생들 스스로(직접)&rdquo;, 명사 뒤에서 강조</div>
+            <div class="grammar-item"><span class="label">◆ ask + 목적어 + to부정사:</span> <span class="label">▶</span> <strong>ask other people to take</strong> <span class="label">★</span> 5형식 동사, &ldquo;~에게 ~해달라고 요청하다&rdquo;</div>
+            <div class="grammar-item"><span class="label">◆ 과거완료 수동태:</span> <span class="label">▶</span> photographs <strong>that had already been taken</strong> <span class="label">★</span> &ldquo;had been p.p.&rdquo; 형태, 과거의 과거 + 수동</div>
+            <div class="grammar-item"><span class="label">◆ A, B, or C 병렬:</span> <span class="label">▶</span> could take~, could ask~, <strong>or</strong> could use <span class="label">★</span> 세 개의 동사구가 or로 병렬 연결</div>
+          </div>
+        </div>
+
+        <div class="sentence-block">
+          <div class="sentence-num">③</div>
+          <div class="eng-box">Clancy and Dollinger found that male students were more likely to submit pictures that captured them engaged in an activity (such as playing a sport), displaying prized possessions (such as a car), or alone.</div>
+          <div class="slash-reading">Clancy and Dollinger found / that male students were more likely / to submit pictures / that captured them / engaged in an activity / (such as playing a sport), / displaying prized possessions / (such as a car), / or alone.</div>
+          <div class="ko-translation">Clancy와 Dollinger는 발견했다 / 남학생들이 더 ~할 가능성이 높다는 것을 / 사진을 제출하는 것을 / 그들을 포착한 / 어떤 활동에 참여한 모습으로 / (운동 같은), / 소중한 소유물을 보여주는 모습으로 / (자동차 같은), / 혹은 혼자 있는 모습으로.</div>
+          <div class="grammar-list">
+            <div class="grammar-item"><span class="label">◆ be likely to + 동사원형:</span> <span class="label">▶</span> were more likely <strong>to submit</strong> <span class="label">★</span> &ldquo;~할 가능성이 더 높다&rdquo; 빈출 구문</div>
+            <div class="grammar-item"><span class="label">◆ 5형식 capture + O + 분사:</span> <span class="label">▶</span> captured them <strong>engaged / displaying</strong> <span class="label">★</span> 목적격보어로 분사 사용, &ldquo;~한 상태로 포착하다&rdquo;</div>
+            <div class="grammar-item"><span class="label">◆ 과거분사 vs 현재분사 구별:</span> <span class="label">▶</span> them <strong>engaged</strong>(수동) / <strong>displaying</strong>(능동) <span class="label">★</span> 목적어와 보어의 능동/수동 관계 판단 (어법 출제)</div>
+            <div class="grammar-item"><span class="label">◆ such as (예시):</span> <span class="label">▶</span> <strong>such as</strong> playing a sport <span class="label">★</span> &ldquo;~과 같은&rdquo;, 구체적 예시 제시</div>
+          </div>
+        </div>
+
+        <div class="sentence-block">
+          <div class="sentence-num">④</div>
+          <div class="eng-box">Female students were more likely to submit pictures of themselves with other people.</div>
+          <div class="slash-reading">Female students / were more likely / to submit pictures / of themselves / with other people.</div>
+          <div class="ko-translation">여학생들은 / 더 ~할 가능성이 높았다 / 사진을 제출하는 것을 / 자신들이 / 다른 사람들과 함께 있는.</div>
+          <div class="grammar-list">
+            <div class="grammar-item"><span class="label">◆ 재귀대명사 themselves:</span> <span class="label">▶</span> pictures of <strong>themselves</strong> <span class="label">★</span> 주어(Female students)와 동일 대상, of 뒤 재귀대명사</div>
+            <div class="grammar-item"><span class="label">◆ be likely to + 동사원형:</span> <span class="label">▶</span> were more likely <strong>to submit</strong> <span class="label">★</span> 앞 문장과 대조 구조 형성 (남학생 vs 여학생)</div>
+            <div class="grammar-item"><span class="label">◆ 전치사 with (동반):</span> <span class="label">▶</span> <strong>with</strong> other people <span class="label">★</span> &ldquo;~과 함께&rdquo;, 동반·관계의 의미</div>
+          </div>
+        </div>
+
+        <div class="sentence-block">
+          <div class="sentence-num">⑤</div>
+          <div class="eng-box">The authors concluded that women tend to define themselves more in terms of their relationships while men tend to define themselves more in terms of their abilities and accomplishments &mdash; terms reflective of their individuality, independence, and separateness.</div>
+          <div class="slash-reading">The authors concluded / that women tend to define themselves / more in terms of their relationships / while men tend to define themselves / more in terms of their abilities and accomplishments / &mdash; terms reflective of / their individuality, independence, and separateness.</div>
+          <div class="ko-translation">저자들은 결론지었다 / 여성들은 자신을 정의하는 경향이 있다고 / 자신들의 관계라는 측면에서 더 / 반면 남성들은 자신을 정의하는 경향이 있다고 / 자신들의 능력과 성취라는 측면에서 더 / &mdash; ~을 반영하는 용어들인 / 그들의 개별성, 독립성, 분리성을.</div>
+          <div class="grammar-list">
+            <div class="grammar-item"><span class="label">◆ tend to + 동사원형:</span> <span class="label">▶</span> <strong>tend to define</strong> themselves <span class="label">★</span> &ldquo;~하는 경향이 있다&rdquo;, 일반적 경향 서술</div>
+            <div class="grammar-item"><span class="label">◆ 대조 접속사 while:</span> <span class="label">▶</span> women~ <strong>while</strong> men~ <span class="label">★</span> &ldquo;반면에&rdquo; 대조의 의미 (시간의 while과 구별)</div>
+            <div class="grammar-item"><span class="label">◆ in terms of (전치사구):</span> <span class="label">▶</span> <strong>in terms of</strong> their relationships <span class="label">★</span> &ldquo;~의 측면에서&rdquo; 빈출 표현</div>
+            <div class="grammar-item"><span class="label">◆ 명사 + 형용사구 후치수식:</span> <span class="label">▶</span> terms <strong>reflective of</strong> their individuality <span class="label">★</span> &ldquo;~을 반영하는 용어들&rdquo; 형용사구가 명사 뒤에서 수식</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: 핵심단어 -->
+      <div class="tab-content" id="p2-tab3">
+        <div class="word-list">
+          <div class="word-item"><span class="word">fascinating</span><span class="pos">adj.</span><span class="meaning">매혹적인, 흥미로운</span><span class="derivatives">파생어: fascinate (v.) 매혹시키다 / fascination (n.) 매력</span></div>
+          <div class="word-item"><span class="word">psychologist</span><span class="pos">n.</span><span class="meaning">심리학자</span><span class="derivatives">파생어: psychology (n.) 심리학 / psychological (adj.) 심리적인</span></div>
+          <div class="word-item"><span class="word">recruit</span><span class="pos">v.</span><span class="meaning">모집하다, 채용하다</span><span class="derivatives">파생어: recruitment (n.) 모집 / recruiter (n.) 모집자</span></div>
+          <div class="word-item"><span class="word">instruct</span><span class="pos">v.</span><span class="meaning">지시하다, 가르치다</span><span class="derivatives">파생어: instruction (n.) 지시 / instructor (n.) 강사</span></div>
+          <div class="word-item"><span class="word">describe</span><span class="pos">v.</span><span class="meaning">묘사하다, 서술하다</span><span class="derivatives">파생어: description (n.) 묘사 / descriptive (adj.) 묘사적인</span></div>
+          <div class="word-item"><span class="word">submit</span><span class="pos">v.</span><span class="meaning">제출하다</span><span class="derivatives">파생어: submission (n.) 제출 / submissive (adj.) 순종적인</span></div>
+          <div class="word-item"><span class="word">capture</span><span class="pos">v.</span><span class="meaning">포착하다, 사로잡다</span><span class="derivatives">파생어: captive (adj./n.) 사로잡힌 / captivity (n.) 포로 상태</span></div>
+          <div class="word-item"><span class="word">be engaged in</span><span class="pos">phr.</span><span class="meaning">~에 참여하다, ~에 종사하다</span><span class="derivatives">파생어: engage (v.) 관여시키다 / engagement (n.) 약속, 참여</span></div>
+          <div class="word-item"><span class="word">display</span><span class="pos">v.</span><span class="meaning">전시하다, 보여주다</span><span class="derivatives">파생어: display (n.) 전시 / displaying (현재분사)</span></div>
+          <div class="word-item"><span class="word">prized possession</span><span class="pos">n.phr.</span><span class="meaning">소중히 여기는 소유물</span><span class="derivatives">파생어: prize (v.) 소중히 여기다 / possess (v.) 소유하다</span></div>
+          <div class="word-item"><span class="word">conclude</span><span class="pos">v.</span><span class="meaning">결론짓다, 끝맺다</span><span class="derivatives">파생어: conclusion (n.) 결론 / conclusive (adj.) 결정적인</span></div>
+          <div class="word-item"><span class="word">define</span><span class="pos">v.</span><span class="meaning">정의하다, 규정하다</span><span class="derivatives">파생어: definition (n.) 정의 / definite (adj.) 명확한</span></div>
+          <div class="word-item"><span class="word">in terms of</span><span class="pos">phr.</span><span class="meaning">~의 측면에서, ~의 관점에서</span><span class="derivatives">파생어: term (n.) 용어, 측면</span></div>
+          <div class="word-item"><span class="word">accomplishment</span><span class="pos">n.</span><span class="meaning">성취, 업적</span><span class="derivatives">파생어: accomplish (v.) 성취하다 / accomplished (adj.) 능숙한</span></div>
+          <div class="word-item"><span class="word">individuality</span><span class="pos">n.</span><span class="meaning">개별성, 개성</span><span class="derivatives">파생어: individual (adj./n.) 개인의 / individually (adv.) 개별적으로</span></div>
+          <div class="word-item"><span class="word">separateness</span><span class="pos">n.</span><span class="meaning">분리성, 독립성</span><span class="derivatives">파생어: separate (v./adj.) 분리하다 / separation (n.) 분리</span></div>
+        </div>
+      </div>
+
+      <!-- Tab 4: 전문해석 -->
+      <div class="tab-content" id="p2-tab4">
+        <div class="translation-box">
+          한 흥미로운 연구에서 심리학자인 Stephanie Clancy와 Stephen Dollinger는 201명의 대학생을 모집한 뒤, &ldquo;당신 스스로가 보는 당신이 누구인지를 묘사하는&rdquo; 사진 12장을 모아오도록 지시했다. 학생들은 자신이 직접 사진을 찍을 수도 있었고, 다른 사람에게 찍어 달라고 부탁할 수도 있었으며, 이미 찍혀 있는 사진을 사용할 수도 있었다. 그 결과 Clancy와 Dollinger는 남학생들이 (운동을 하는 것과 같은) 어떤 활동에 참여하고 있는 모습, (자동차와 같은) 소중히 여기는 소유물을 보여주는 모습, 혹은 혼자 있는 모습이 담긴 사진을 제출하는 경향이 더 강하다는 것을 발견했다. 반면에 여학생들은 다른 사람들과 함께 있는 자신의 사진을 제출하는 경향이 더 컸다. 저자들은 여성들은 자신의 관계라는 측면에서 자신을 정의하는 경향이 더 강한 반면, 남성들은 자신의 능력과 성취라는 측면에서 &mdash; 즉 그들의 개별성, 독립성, 분리성을 반영하는 용어들로 &mdash; 자신을 정의하는 경향이 더 강하다고 결론지었다.
+        </div>
+      </div>
+
+      <!-- Tab 5: 주제·요지 -->
+      <div class="tab-content" id="p2-tab5">
+        <div class="topic-card">
+          <h3>TOPIC · 주제</h3>
+          <div class="topic-content">사진 선택 실험을 통해 드러난 남녀 간 자기 정의 방식의 차이</div>
+        </div>
+        <div class="topic-card">
+          <h3>MAIN IDEA · 요지</h3>
+          <div class="topic-content">여성은 자신을 타인과의 관계라는 관점에서 정의하는 경향이 강한 반면, 남성은 자신의 능력과 성취라는 측면, 즉 개별성·독립성·분리성을 반영하는 관점에서 자신을 정의하는 경향이 강하다.</div>
+        </div>
+        <div class="structure-flow">
+          <h3 style="font-family:'Playfair Display',serif; color:#c8a84b; font-size:15px; margin-bottom:14px; letter-spacing:1px;">STRUCTURE · 구조 흐름</h3>
+          <div class="structure-step"><span class="step-label">[도입]</span> Clancy와 Dollinger의 연구 소개: 자기를 묘사하는 사진 12장 수집 과제 부여</div>
+          <div class="structure-step"><span class="step-label">[전개1]</span> 사진 수집 방법의 자유로움 설명 (직접 촬영/타인 촬영/기존 사진 활용)</div>
+          <div class="structure-step"><span class="step-label">[전개2]</span> 남녀 학생의 사진 선택 경향 대비: 남학생은 활동·소유물·혼자, 여학생은 타인과 함께</div>
+          <div class="structure-step"><span class="step-label">[결론]</span> 여성은 &lsquo;관계&rsquo;로, 남성은 &lsquo;능력·성취·개별성&rsquo;으로 자신을 정의한다는 결론 도출</div>
+        </div>
+      </div>
+
+      <!-- Tab 6: 배경지식 -->
+      <div class="tab-content" id="p2-tab6">
+        <div class="bg-knowledge">
+          <h4>자기 개념(Self-Concept)과 성차 연구</h4>
+          <p>사회심리학에서 &lsquo;자기 개념&rsquo;은 자신이 누구인가에 대한 총체적 인식을 의미한다. 본문에 등장하는 Clancy와 Dollinger의 연구는 자기 개념의 성차(gender difference)를 보여주는 대표적 사례로, 사진이라는 시각적 매체를 활용해 응답자의 무의식적 자기 표상을 끌어낸 점이 학문적 가치를 갖는다.</p>
+          <h4>관계적 자아 vs 독립적 자아</h4>
+          <p>심리학자 Markus와 Kitayama(1991)는 &lsquo;상호의존적 자아(interdependent self)&rsquo;와 &lsquo;독립적 자아(independent self)&rsquo;라는 개념으로 자기 개념을 구분했다. 여성은 상호의존적 자아 경향이 강해 타인과의 관계 속에서 자신을 정의하고, 남성은 독립적 자아 경향이 강해 자신만의 능력과 성취로 자신을 정의한다는 본문의 결론은 이 이론과 일치한다.</p>
+          <h4>사회화 과정과 성역할</h4>
+          <p>이러한 차이는 생물학적 차이라기보다는 사회화 과정의 결과로 설명된다. 어린 시절부터 여아는 공감·협동·관계 유지를 강조받고, 남아는 독립성·경쟁·성취를 강조받는 양육 환경의 영향이 누적된 결과라는 것이 사회학습이론(Social Learning Theory)의 관점이다.</p>
+          <h4>사진 분석 연구방법의 특징</h4>
+          <p>설문지나 인터뷰는 응답자의 사회적 바람직성(social desirability) 편향에 영향받기 쉽지만, 본문의 연구처럼 사진 12장을 선택하게 하는 방식은 응답자의 무의식적·자발적 자기 표현을 보다 잘 포착할 수 있다는 장점이 있다. 이러한 시각적 방법론은 현대 사회심리학에서 활발히 활용되고 있다.</p>
+        </div>
+      </div>
+
+      <!-- Tab 7: 변형문제 -->
+      <div class="tab-content" id="p2-tab7">
+        <!-- 객관식 1: 주제 -->
+        <div class="quiz-block" id="q2-1">
+          <div class="quiz-header"><span class="quiz-num">1번</span><span class="quiz-type">주제 추론</span></div>
+          <div class="quiz-question">윗글의 주제로 가장 적절한 것은?</div>
+          <div class="quiz-options">
+            <div class="quiz-option" onclick="check('q2-1',1,2)"><span class="opt-num">①</span>사진을 활용한 심리학 연구 방법론의 발전 과정</div>
+            <div class="quiz-option" onclick="check('q2-1',2,2)"><span class="opt-num">②</span>자기 정의 방식에서 나타나는 남녀 간의 차이</div>
+            <div class="quiz-option" onclick="check('q2-1',3,2)"><span class="opt-num">③</span>대학생들이 자신을 표현하는 다양한 사진 종류</div>
+            <div class="quiz-option" onclick="check('q2-1',4,2)"><span class="opt-num">④</span>인간관계가 개인의 성공에 미치는 결정적 영향</div>
+            <div class="quiz-option" onclick="check('q2-1',5,2)"><span class="opt-num">⑤</span>독립성과 개별성의 심리학적 발달 단계</div>
+          </div>
+          <div class="quiz-feedback" id="fb-q2-1">정답은 ②번입니다. 본문은 사진 선택 실험을 통해 여성은 관계 중심, 남성은 능력·성취 중심으로 자신을 정의한다는 성차를 보여주고 있습니다.</div>
+          <button class="reset-btn" onclick="resetQuiz('q2-1',2)">↺ 다시 풀기</button>
+        </div>
+
+        <!-- 객관식 2: 빈칸 -->
+        <div class="quiz-block" id="q2-2">
+          <div class="quiz-header"><span class="quiz-num">2번</span><span class="quiz-type">빈칸 추론</span></div>
+          <div class="quiz-question">윗글의 빈칸에 들어갈 말로 가장 적절한 것은?</div>
+          <div class="quiz-passage">The authors concluded that women tend to define themselves more in terms of their __________ while men tend to define themselves more in terms of their abilities and accomplishments &mdash; terms reflective of their individuality, independence, and separateness.</div>
+          <div class="quiz-options">
+            <div class="quiz-option" onclick="check('q2-2',1,3)"><span class="opt-num">①</span>achievements</div>
+            <div class="quiz-option" onclick="check('q2-2',2,3)"><span class="opt-num">②</span>possessions</div>
+            <div class="quiz-option" onclick="check('q2-2',3,3)"><span class="opt-num">③</span>relationships</div>
+            <div class="quiz-option" onclick="check('q2-2',4,3)"><span class="opt-num">④</span>independence</div>
+            <div class="quiz-option" onclick="check('q2-2',5,3)"><span class="opt-num">⑤</span>individuality</div>
+          </div>
+          <div class="quiz-feedback" id="fb-q2-2">정답은 ③번입니다. 여성은 &lsquo;관계(relationships)&rsquo;라는 측면에서 자신을 정의하며, 이는 본문 마지막 문장에 명확히 제시되어 있습니다.</div>
+          <button class="reset-btn" onclick="resetQuiz('q2-2',3)">↺ 다시 풀기</button>
+        </div>
+
+        <!-- 객관식 3: 어법 -->
+        <div class="quiz-block" id="q2-3">
+          <div class="quiz-header"><span class="quiz-num">3번</span><span class="quiz-type">어법 오류</span></div>
+          <div class="quiz-question">밑줄 친 부분 중, 어법상 틀린 것은?</div>
+          <div class="quiz-passage">The psychologists recruited 201 college students and <strong>① instructed</strong> them to collect 12 photographs that &ldquo;describe who you are as you see yourself.&rdquo; The students themselves could take the photographs, or they could use photographs that <strong>② had already been taken</strong>. Male students were more likely to submit pictures that captured them <strong>③ engaging</strong> in an activity, displaying prized possessions, or alone. The authors concluded <strong>④ that</strong> women tend to define themselves more in terms of their relationships <strong>⑤ while</strong> men tend to define themselves more in terms of their abilities.</div>
+          <div class="quiz-options">
+            <div class="quiz-option" onclick="check('q2-3',1,3)"><span class="opt-num">①</span>instructed</div>
+            <div class="quiz-option" onclick="check('q2-3',2,3)"><span class="opt-num">②</span>had already been taken</div>
+            <div class="quiz-option" onclick="check('q2-3',3,3)"><span class="opt-num">③</span>engaging</div>
+            <div class="quiz-option" onclick="check('q2-3',4,3)"><span class="opt-num">④</span>that</div>
+            <div class="quiz-option" onclick="check('q2-3',5,3)"><span class="opt-num">⑤</span>while</div>
+          </div>
+          <div class="quiz-feedback" id="fb-q2-3">정답은 ③번입니다. &lsquo;be engaged in&rsquo;은 &ldquo;~에 참여한 상태&rdquo;라는 수동의 의미이므로 과거분사 engaged가 와야 합니다. (them과 engage의 관계가 수동)</div>
+          <button class="reset-btn" onclick="resetQuiz('q2-3',3)">↺ 다시 풀기</button>
+        </div>
+
+        <!-- 객관식 4: 내용불일치 -->
+        <div class="quiz-block" id="q2-4">
+          <div class="quiz-header"><span class="quiz-num">4번</span><span class="quiz-type">내용 불일치</span></div>
+          <div class="quiz-question">윗글의 내용과 일치하지 않는 것은?</div>
+          <div class="quiz-options">
+            <div class="quiz-option" onclick="check('q2-4',1,5)"><span class="opt-num">①</span>이 연구는 Clancy와 Dollinger 두 심리학자에 의해 수행되었다.</div>
+            <div class="quiz-option" onclick="check('q2-4',2,5)"><span class="opt-num">②</span>학생들은 자신을 묘사하는 사진 12장을 모아야 했다.</div>
+            <div class="quiz-option" onclick="check('q2-4',3,5)"><span class="opt-num">③</span>사진은 직접 찍거나 타인이 찍거나 기존 사진을 사용해도 되었다.</div>
+            <div class="quiz-option" onclick="check('q2-4',4,5)"><span class="opt-num">④</span>여학생들은 다른 사람들과 함께 찍힌 사진을 더 많이 제출했다.</div>
+            <div class="quiz-option" onclick="check('q2-4',5,5)"><span class="opt-num">⑤</span>남학생들은 가족과 함께 찍힌 사진을 가장 많이 제출했다.</div>
+          </div>
+          <div class="quiz-feedback" id="fb-q2-4">정답은 ⑤번입니다. 남학생들은 활동에 참여하거나, 소유물을 보여주거나, &lsquo;혼자&rsquo; 있는 사진을 더 많이 제출했지, 가족과 함께 있는 사진을 제출했다는 언급은 없습니다.</div>
+          <button class="reset-btn" onclick="resetQuiz('q2-4',5)">↺ 다시 풀기</button>
+        </div>
+
+        <!-- 객관식 5: 글의 순서 -->
+        <div class="quiz-block" id="q2-5">
+          <div class="quiz-header"><span class="quiz-num">5번</span><span class="quiz-type">글의 순서</span></div>
+          <div class="quiz-question">주어진 글 다음에 이어질 글의 순서로 가장 적절한 것은?</div>
+          <div class="quiz-passage">
+            <strong>[주어진 글]</strong> In one fascinating study, the psychologists Stephanie Clancy and Stephen Dollinger recruited 201 college students and instructed them to collect 12 photographs that &ldquo;describe who you are as you see yourself.&rdquo;<br><br>
+            <strong>(A)</strong> Female students were more likely to submit pictures of themselves with other people. The authors concluded that women tend to define themselves more in terms of their relationships while men tend to define themselves more in terms of their abilities and accomplishments.<br><br>
+            <strong>(B)</strong> The students themselves could take the photographs, they could ask other people to take the photographs, or they could use photographs that had already been taken.<br><br>
+            <strong>(C)</strong> Clancy and Dollinger found that male students were more likely to submit pictures that captured them engaged in an activity, displaying prized possessions, or alone.
+          </div>
+          <div class="quiz-options">
+            <div class="quiz-option" onclick="check('q2-5',1,3)"><span class="opt-num">①</span>(A) - (B) - (C)</div>
+            <div class="quiz-option" onclick="check('q2-5',2,3)"><span class="opt-num">②</span>(A) - (C) - (B)</div>
+            <div class="quiz-option" onclick="check('q2-5',3,3)"><span class="opt-num">③</span>(B) - (C) - (A)</div>
+            <div class="quiz-option" onclick="check('q2-5',4,3)"><span class="opt-num">④</span>(C) - (A) - (B)</div>
+            <div class="quiz-option" onclick="check('q2-5',5,3)"><span class="opt-num">⑤</span>(C) - (B) - (A)</div>
+          </div>
+          <div class="quiz-feedback" id="fb-q2-5">정답은 ③번입니다. 연구 소개 → (B) 사진 수집 방법 → (C) 남학생 결과 → (A) 여학생 결과 및 결론의 자연스러운 흐름입니다.</div>
+          <button class="reset-btn" onclick="resetQuiz('q2-5',3)">↺ 다시 풀기</button>
+        </div>
+
+        <!-- 서술형 1 -->
+        <div class="essay-block">
+          <div class="essay-label">서술형 1 · 빈칸 요약</div>
+          <div class="essay-question">다음은 윗글의 요약문이다. 빈칸 (A)와 (B)에 들어갈 말을 본문에서 찾아 쓰시오.</div>
+          <div class="essay-condition">조건: 본문에 나온 단어를 그대로 사용할 것. (A)와 (B) 모두 명사로 작성할 것.</div>
+          <div style="background:#fafaf5; padding:14px; border-radius:4px; margin-bottom:12px; font-size:14px; line-height:1.9;">
+            A photographic study showed that women tend to define themselves in terms of their <strong>(A) __________</strong>, while men tend to define themselves in terms of their abilities and <strong>(B) __________</strong>.
+          </div>
+          <textarea placeholder="(A): ____________&#10;(B): ____________&#10;&#10;여기에 답안을 작성하세요."></textarea>
+          <button class="toggle-btn" onclick="toggleAns('ans2-1')">모범답안 보기 / 숨기기</button>
+          <div class="model-answer" id="ans2-1">
+            <span class="ma-label">모범답안</span>
+            (A) relationships &nbsp; / &nbsp; (B) accomplishments<br>
+            → 본문 마지막 문장에서 &ldquo;in terms of their <strong>relationships</strong>&rdquo;, &ldquo;abilities and <strong>accomplishments</strong>&rdquo;로 명시됨.
+          </div>
+        </div>
+
+        <!-- 서술형 2 -->
+        <div class="essay-block">
+          <div class="essay-label">서술형 2 · 영작</div>
+          <div class="essay-question">본문에 따르면, 남학생들이 자신을 묘사하기 위해 제출한 사진의 세 가지 유형을 영어로 서술하시오.</div>
+          <div class="essay-condition">조건: 완전한 영어 문장 하나로 작성할 것. 30단어 내외로 쓰며, 본문의 표현(engaged in an activity, prized possessions, alone)을 활용할 것.</div>
+          <textarea placeholder="여기에 영어 답안을 작성하세요. (약 30단어)"></textarea>
+          <button class="toggle-btn" onclick="toggleAns('ans2-2')">모범답안 보기 / 숨기기</button>
+          <div class="model-answer" id="ans2-2">
+            <span class="ma-label">모범답안</span>
+            <em>Male students were more likely to submit pictures that captured them engaged in an activity, displaying their prized possessions, or alone.</em><br><br>
+            → 본문 3번째 문장의 세 가지 유형을 그대로 활용한 답안. (활동 참여 / 소유물 전시 / 혼자 있는 모습)
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PASSAGE 3 (원본 3-1 Habits) ============ -->
+    <section class="passage-content" id="passage-3">
+      <div class="passage-header">
+        <span class="num-badge">3-3</span>
+        <h1>Habits and Mental Guard</h1>
+        <div class="subtitle">The Hidden Cost of Habitual Behavior</div>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="showTab(3,1)">① 전문</button>
+        <button class="tab-btn" onclick="showTab(3,2)">② 문장분석</button>
+        <button class="tab-btn" onclick="showTab(3,3)">③ 핵심단어·표현</button>
+        <button class="tab-btn" onclick="showTab(3,4)">④ 전문해석</button>
+        <button class="tab-btn" onclick="showTab(3,5)">⑤ 주제·요지</button>
+        <button class="tab-btn" onclick="showTab(3,6)">⑥ 배경지식</button>
+        <button class="tab-btn" onclick="showTab(3,7)">⑦ 변형문제</button>
+      </div>
+
+      <!-- Tab 1: 전문 -->
+      <div class="tab-content active" id="p3-tab1">
+        <div class="fulltext-box">
+          Habits provide a way to reduce the amount of mental energy that must be expended on routine tasks. Habits also form a mindset, which gives us cues on how to behave in certain settings. So when we enter a familiar setting, like the streets around our house, habitual behavior takes over. On the one hand, this is efficient: It frees us from having to gather all sorts of new information, from getting sidetracked. Yet on the other hand, because we are expending less energy on analyzing what is around us, we may be letting our mental guard down. If in three years there has never been a car coming out of the neighborhood&rsquo;s driveway in the morning, what happens on the first day of the fourth year, when suddenly there is? Will we see it in time? Will we see it at all? Our feeling of safety and control is also a weakness.
+        </div>
+      </div>
+
+      <!-- Tab 2: 문장분석 -->
+      <div class="tab-content" id="p3-tab2">
+        <div class="fulltext-box" style="margin-bottom:24px;">
+          Habits provide a way to reduce the amount of mental energy that must be expended on routine tasks. Habits also form a mindset, which gives us cues on how to behave in certain settings. So when we enter a familiar setting, like the streets around our house, habitual behavior takes over. On the one hand, this is efficient: It frees us from having to gather all sorts of new information, from getting sidetracked. Yet on the other hand, because we are expending less energy on analyzing what is around us, we may be letting our mental guard down. If in three years there has never been a car coming out of the neighborhood&rsquo;s driveway in the morning, what happens on the first day of the fourth year, when suddenly there is? Will we see it in time? Will we see it at all? Our feeling of safety and control is also a weakness.
+        </div>
+
+        <div class="sentence-block">
+          <div class="sentence-num">①</div>
+          <div class="eng-box">Habits provide a way to reduce the amount of mental energy that must be expended on routine tasks.</div>
+          <div class="slash-reading">Habits provide / a way / to reduce / the amount of mental energy / that must be expended / on routine tasks.</div>
+          <div class="ko-translation">습관은 제공한다 / 한 가지 방법을 / 줄이는 / 정신적 에너지의 양을 / 소비되어야만 하는 / 일상적 과업에.</div>
+          <div class="grammar-list">
+            <div class="grammar-item"><span class="label">◆ to부정사 형용사적 용법:</span> <span class="label">▶</span> a way <strong>to reduce</strong> <span class="label">★</span> 명사 way 수식, &ldquo;~하는 방법&rdquo;</div>
+            <div class="grammar-item"><span class="label">◆ 주격 관계대명사 + 수동태:</span> <span class="label">▶</span> mental energy <strong>that must be expended</strong> <span class="label">★</span> 선행사가 energy(소비되는 것)이므로 수동태</div>
+            <div class="grammar-item"><span class="label">◆ the amount of + 불가산명사:</span> <span class="label">▶</span> <strong>the amount of</strong> mental energy <span class="label">★</span> 불가산명사의 양을 나타냄 (cf. the number of + 가산명사)</div>
+          </div>
+        </div>
+
+        <div class="sentence-block">
+          <div class="sentence-num">②</div>
+          <div class="eng-box">Habits also form a mindset, which gives us cues on how to behave in certain settings.</div>
+          <div class="slash-reading">Habits also form a mindset, / which gives us cues / on how to behave / in certain settings.</div>
+          <div class="ko-translation">습관은 또한 사고방식을 형성한다, / 그것은 우리에게 단서를 준다 / 어떻게 행동해야 할지에 대한 / 특정 상황에서.</div>
+          <div class="grammar-list">
+            <div class="grammar-item"><span class="label">◆ 계속적 용법 which:</span> <span class="label">▶</span> a mindset, <strong>which</strong> gives us cues <span class="label">★</span> 콤마 + which, 앞 문장(mindset) 부연 설명</div>
+            <div class="grammar-item"><span class="label">◆ 의문사 + to부정사:</span> <span class="label">▶</span> cues on <strong>how to behave</strong> <span class="label">★</span> &ldquo;어떻게 행동해야 할지&rdquo;, 명사구 역할</div>
+            <div class="grammar-item"><span class="label">◆ 4형식 give A B:</span> <span class="label">▶</span> gives <strong>us cues</strong> <span class="label">★</span> 간접목적어(us) + 직접목적어(cues)</div>
+          </div>
+        </div>
+
+        <div class="sentence-block">
+          <div class="sentence-num">③</div>
+          <div class="eng-box">So when we enter a familiar setting, like the streets around our house, habitual behavior takes over.</div>
+          <div class="slash-reading">So / when we enter a familiar setting, / like the streets around our house, / habitual behavior / takes over.</div>
+          <div class="ko-translation">그래서 / 우리가 익숙한 환경에 들어가면, / 우리 집 주변 거리와 같은, / 습관적 행동이 / (역할을) 넘겨받는다.</div>
+          <div class="grammar-list">
+            <div class="grammar-item"><span class="label">◆ 시간 부사절 when:</span> <span class="label">▶</span> <strong>when</strong> we enter a familiar setting <span class="label">★</span> &ldquo;~할 때&rdquo;, 부사절 접속사</div>
+            <div class="grammar-item"><span class="label">◆ 삽입구 like:</span> <span class="label">▶</span> a familiar setting, <strong>like</strong> the streets, habitual behavior takes over <span class="label">★</span> &ldquo;~과 같은&rdquo; 예시 삽입, 주어와 동사 분리되어 보임 주의</div>
+            <div class="grammar-item"><span class="label">◆ take over (구동사):</span> <span class="label">▶</span> habitual behavior <strong>takes over</strong> <span class="label">★</span> &ldquo;~을 넘겨받다, 인계받다&rdquo;</div>
+          </div>
+        </div>
+
+        <div class="sentence-block">
+          <div class="sentence-num">④</div>
+          <div class="eng-box">On the one hand, this is efficient: It frees us from having to gather all sorts of new information, from getting sidetracked.</div>
+          <div class="slash-reading">On the one hand, / this is efficient: / It frees us / from having to gather / all sorts of new information, / from getting sidetracked.</div>
+          <div class="ko-translation">한편으로는, / 이것이 효율적이다: / 그것은 우리를 자유롭게 해준다 / 모아야 하는 것으로부터 / 온갖 종류의 새로운 정보를, / 곁길로 빠지는 것으로부터.</div>
+          <div class="grammar-list">
+            <div class="grammar-item"><span class="label">◆ free A from B 구문:</span> <span class="label">▶</span> <strong>frees us from</strong> having to gather <span class="label">★</span> &ldquo;A를 B로부터 자유롭게 하다&rdquo;</div>
+            <div class="grammar-item"><span class="label">◆ 전치사 + 동명사 병렬:</span> <span class="label">▶</span> <strong>from having</strong>~, <strong>from getting</strong>~ <span class="label">★</span> from 두 개가 병렬, 전치사 뒤 동명사 (어법 출제)</div>
+            <div class="grammar-item"><span class="label">◆ have to + 동사원형의 동명사화:</span> <span class="label">▶</span> from <strong>having to gather</strong> <span class="label">★</span> &ldquo;모아야 하는 것&rdquo; 의무의 의미 유지</div>
+          </div>
+        </div>
+
+        <div class="sentence-block">
+          <div class="sentence-num">⑤</div>
+          <div class="eng-box">Yet on the other hand, because we are expending less energy on analyzing what is around us, we may be letting our mental guard down.</div>
+          <div class="slash-reading">Yet on the other hand, / because we are expending less energy / on analyzing / what is around us, / we may be letting / our mental guard down.</div>
+          <div class="ko-translation">그러나 다른 한편으로는, / 우리가 더 적은 에너지를 쏟고 있기 때문에 / 분석하는 데에 / 우리 주변에 있는 것을, / 우리는 ~할지도 모른다 / 우리의 정신적 경계를 늦추고 있을.</div>
+          <div class="grammar-list">
+            <div class="grammar-item"><span class="label">◆ 이유 접속사 because:</span> <span class="label">▶</span> <strong>because</strong> we are expending~ <span class="label">★</span> 종속절 + 주절 구조, 이유 부사절</div>
+            <div class="grammar-item"><span class="label">◆ 관계대명사 what:</span> <span class="label">▶</span> analyzing <strong>what</strong> is around us <span class="label">★</span> &ldquo;~인 것&rdquo;, 선행사 포함 (the thing which)</div>
+            <div class="grammar-item"><span class="label">◆ let A down 구동사:</span> <span class="label">▶</span> letting our mental guard <strong>down</strong> <span class="label">★</span> &ldquo;경계를 늦추다&rdquo;, 분리형 구동사</div>
+            <div class="grammar-item"><span class="label">◆ 진행형 + 조동사:</span> <span class="label">▶</span> <strong>may be letting</strong> <span class="label">★</span> &ldquo;may + be + ~ing&rdquo;, 현재의 추측+진행 결합</div>
+          </div>
+        </div>
+
+        <div class="sentence-block">
+          <div class="sentence-num">⑥</div>
+          <div class="eng-box">If in three years there has never been a car coming out of the neighborhood&rsquo;s driveway in the morning, what happens on the first day of the fourth year, when suddenly there is?</div>
+          <div class="slash-reading">If / in three years / there has never been a car / coming out of the neighborhood&rsquo;s driveway / in the morning, / what happens / on the first day of the fourth year, / when suddenly there is?</div>
+          <div class="ko-translation">만약 / 3년 동안 / 차가 결코 없었다면 / 동네의 진입로에서 나오는 / 아침에, / 무슨 일이 일어날까 / 4년째 첫째 날에, / 갑자기 (차가) 있을 때?</div>
+          <div class="grammar-list">
+            <div class="grammar-item"><span class="label">◆ 현재완료 + never:</span> <span class="label">▶</span> there <strong>has never been</strong> a car <span class="label">★</span> &ldquo;지금까지 한 번도 ~한 적 없다&rdquo;, 경험 부정</div>
+            <div class="grammar-item"><span class="label">◆ 현재분사 후치수식:</span> <span class="label">▶</span> a car <strong>coming out of</strong> <span class="label">★</span> 명사 car 수식, &ldquo;나오고 있는 차&rdquo; (능동·진행)</div>
+            <div class="grammar-item"><span class="label">◆ 관계부사 when (계속적):</span> <span class="label">▶</span> on the first day~, <strong>when</strong> suddenly there is <span class="label">★</span> 콤마 + when, &ldquo;그때&rdquo;라는 의미로 부연</div>
+            <div class="grammar-item"><span class="label">◆ 생략 구문 there is:</span> <span class="label">▶</span> when suddenly <strong>there is</strong> (a car) <span class="label">★</span> 앞에 나온 a car 반복 회피 위해 생략</div>
+          </div>
+        </div>
+
+        <div class="sentence-block">
+          <div class="sentence-num">⑦</div>
+          <div class="eng-box">Will we see it in time?</div>
+          <div class="slash-reading">Will we see it / in time?</div>
+          <div class="ko-translation">우리가 그것을 볼 수 있을까 / 제때에?</div>
+          <div class="grammar-list">
+            <div class="grammar-item"><span class="label">◆ 미래시제 의문문:</span> <span class="label">▶</span> <strong>Will</strong> we see it? <span class="label">★</span> 조동사 will + 주어 + 동사원형의 어순</div>
+            <div class="grammar-item"><span class="label">◆ in time vs on time:</span> <span class="label">▶</span> see it <strong>in time</strong> <span class="label">★</span> &ldquo;제때에, 늦지 않게&rdquo; (cf. on time = 정시에)</div>
+          </div>
+        </div>
+
+        <div class="sentence-block">
+          <div class="sentence-num">⑧</div>
+          <div class="eng-box">Will we see it at all?</div>
+          <div class="slash-reading">Will we see it / at all?</div>
+          <div class="ko-translation">우리가 그것을 볼 수나 있을까 / 도대체?</div>
+          <div class="grammar-list">
+            <div class="grammar-item"><span class="label">◆ at all (강조 부사):</span> <span class="label">▶</span> Will we see it <strong>at all</strong>? <span class="label">★</span> 의문문/부정문에서 &ldquo;도대체, 전혀&rdquo;의 강조</div>
+            <div class="grammar-item"><span class="label">◆ 수사적 의문문(Rhetorical Q):</span> <span class="label">▶</span> 7번&middot;8번 문장 연속 <span class="label">★</span> 답을 요구하지 않고 강조 효과 (글쓴이의 주장 강조)</div>
+          </div>
+        </div>
+
+        <div class="sentence-block">
+          <div class="sentence-num">⑨</div>
+          <div class="eng-box">Our feeling of safety and control is also a weakness.</div>
+          <div class="slash-reading">Our feeling / of safety and control / is also a weakness.</div>
+          <div class="ko-translation">우리의 느낌은 / 안전과 통제에 대한 / 또한 약점이다.</div>
+          <div class="grammar-list">
+            <div class="grammar-item"><span class="label">◆ feeling of + 추상명사:</span> <span class="label">▶</span> Our <strong>feeling of</strong> safety and control <span class="label">★</span> &ldquo;~에 대한 느낌/감각&rdquo;</div>
+            <div class="grammar-item"><span class="label">◆ also (부사 위치):</span> <span class="label">▶</span> is <strong>also</strong> a weakness <span class="label">★</span> be동사 뒤, 일반동사 앞 위치</div>
+            <div class="grammar-item"><span class="label">◆ 역설적 주제 제시:</span> <span class="label">▶</span> feeling of safety = a weakness <span class="label">★</span> 글의 핵심 메시지 (&ldquo;안전감 자체가 약점&rdquo;)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: 핵심단어 -->
+      <div class="tab-content" id="p3-tab3">
+        <div class="word-list">
+          <div class="word-item"><span class="word">habit</span><span class="pos">n.</span><span class="meaning">습관, 버릇</span><span class="derivatives">파생어: habitual (adj.) 습관적인 / habitually (adv.) 습관적으로</span></div>
+          <div class="word-item"><span class="word">reduce</span><span class="pos">v.</span><span class="meaning">줄이다, 감소시키다</span><span class="derivatives">파생어: reduction (n.) 감소 / reduced (adj.) 줄어든</span></div>
+          <div class="word-item"><span class="word">expend</span><span class="pos">v.</span><span class="meaning">(에너지·돈을) 소비하다, 쓰다</span><span class="derivatives">파생어: expenditure (n.) 지출 / expense (n.) 비용</span></div>
+          <div class="word-item"><span class="word">routine</span><span class="pos">adj./n.</span><span class="meaning">일상적인 / 일과</span><span class="derivatives">파생어: routinely (adv.) 일상적으로</span></div>
+          <div class="word-item"><span class="word">mindset</span><span class="pos">n.</span><span class="meaning">사고방식, 마음가짐</span><span class="derivatives">파생어: mind (n.) 정신 / set (v.) 정하다</span></div>
+          <div class="word-item"><span class="word">cue</span><span class="pos">n.</span><span class="meaning">단서, 신호</span><span class="derivatives">파생어: cue (v.) 신호를 주다</span></div>
+          <div class="word-item"><span class="word">behave</span><span class="pos">v.</span><span class="meaning">행동하다, 처신하다</span><span class="derivatives">파생어: behavior (n.) 행동 / behavioral (adj.) 행동의</span></div>
+          <div class="word-item"><span class="word">setting</span><span class="pos">n.</span><span class="meaning">환경, 배경</span><span class="derivatives">파생어: set (v.) 설정하다</span></div>
+          <div class="word-item"><span class="word">take over</span><span class="pos">phr.v.</span><span class="meaning">넘겨받다, 장악하다</span><span class="derivatives">파생어: takeover (n.) 인수</span></div>
+          <div class="word-item"><span class="word">efficient</span><span class="pos">adj.</span><span class="meaning">효율적인</span><span class="derivatives">파생어: efficiency (n.) 효율성 / efficiently (adv.) 효율적으로</span></div>
+          <div class="word-item"><span class="word">free A from B</span><span class="pos">phr.</span><span class="meaning">A를 B로부터 자유롭게 하다</span><span class="derivatives">파생어: freedom (n.) 자유 / freely (adv.) 자유롭게</span></div>
+          <div class="word-item"><span class="word">sidetracked</span><span class="pos">adj.</span><span class="meaning">곁길로 빠진, 주의가 분산된</span><span class="derivatives">파생어: sidetrack (v.) 곁길로 빠뜨리다</span></div>
+          <div class="word-item"><span class="word">analyze</span><span class="pos">v.</span><span class="meaning">분석하다</span><span class="derivatives">파생어: analysis (n.) 분석 / analytic (adj.) 분석적인</span></div>
+          <div class="word-item"><span class="word">let one&rsquo;s guard down</span><span class="pos">phr.</span><span class="meaning">경계를 늦추다, 방심하다</span><span class="derivatives">파생어: guard (n.) 경계 / guarded (adj.) 경계하는</span></div>
+          <div class="word-item"><span class="word">driveway</span><span class="pos">n.</span><span class="meaning">(집·차고로 통하는) 진입로</span><span class="derivatives">파생어: drive (v.) 운전하다 / way (n.) 길</span></div>
+          <div class="word-item"><span class="word">in time</span><span class="pos">phr.</span><span class="meaning">제때에, 늦지 않게</span><span class="derivatives">파생어: timely (adj.) 시기적절한 (cf. on time = 정시에)</span></div>
+          <div class="word-item"><span class="word">weakness</span><span class="pos">n.</span><span class="meaning">약점, 약함</span><span class="derivatives">파생어: weak (adj.) 약한 / weaken (v.) 약화시키다</span></div>
+        </div>
+      </div>
+
+      <!-- Tab 4: 전문해석 -->
+      <div class="tab-content" id="p3-tab4">
+        <div class="translation-box">
+          습관은 일상적인 일에 소비되어야 할 정신적 에너지의 양을 줄여 주는 한 방편이다. 또한 습관은 사고방식을 형성하며, 특정한 상황에서 어떻게 행동해야 할지에 대한 단서를 우리에게 제공한다. 그래서 우리가 집 주변의 거리와 같이 익숙한 환경에 들어서면, 습관적 행동이 그 자리를 차지하게 된다. 한편으로 이것은 효율적이다: 그것은 우리를 온갖 새로운 정보를 일일이 모아야 하는 부담과 곁길로 빠질 수 있는 위험에서 벗어나게 해 준다. 그러나 다른 한편으로, 우리 주변의 상황을 분석하는 데에 더 적은 에너지를 쓰기 때문에, 우리는 정신적 경계를 늦추고 있을 수 있다. 만약 3년 동안 동네의 어느 진입로에서 아침에 차가 단 한 번도 나온 적이 없었는데, 4년째 되는 해 첫날 갑자기 차가 나온다면 어떤 일이 벌어질까? 우리는 그 차를 제때 발견할 수 있을까? 아니, 도대체 발견할 수 있기나 할까? 우리가 느끼는 안전감과 통제감 또한 하나의 약점인 셈이다.
+        </div>
+      </div>
+
+      <!-- Tab 5: 주제·요지 -->
+      <div class="tab-content" id="p3-tab5">
+        <div class="topic-card">
+          <h3>TOPIC · 주제</h3>
+          <div class="topic-content">습관적 행동이 가져다주는 효율성과 그 이면의 위험성</div>
+        </div>
+        <div class="topic-card">
+          <h3>MAIN IDEA · 요지</h3>
+          <div class="topic-content">습관은 정신적 에너지를 절약해 주는 효율적 장치이지만, 동시에 주변에 대한 경계를 늦추게 만들어 예상치 못한 위험에 대처하지 못하게 하는 약점이 되기도 한다.</div>
+        </div>
+        <div class="structure-flow">
+          <h3 style="font-family:'Playfair Display',serif; color:#c8a84b; font-size:15px; margin-bottom:14px; letter-spacing:1px;">STRUCTURE · 구조 흐름</h3>
+          <div class="structure-step"><span class="step-label">[도입]</span> 습관의 기능 정의: 정신적 에너지 절약 + 행동 단서 제공</div>
+          <div class="structure-step"><span class="step-label">[전개1]</span> 익숙한 환경에서의 습관적 행동의 효율성 (On the one hand)</div>
+          <div class="structure-step"><span class="step-label">[전개2]</span> 그러나 정신적 경계가 느슨해지는 부작용 (Yet on the other hand)</div>
+          <div class="structure-step"><span class="step-label">[예시]</span> 동네 진입로에서 갑자기 차가 나오는 가정 상황</div>
+          <div class="structure-step"><span class="step-label">[결론]</span> 안전감·통제감 자체가 약점이라는 역설적 결론</div>
+        </div>
+      </div>
+
+      <!-- Tab 6: 배경지식 -->
+      <div class="tab-content" id="p3-tab6">
+        <div class="bg-knowledge">
+          <h4>습관의 신경과학: 자동화 처리(Automaticity)</h4>
+          <p>심리학자 Daniel Kahneman은 인간의 사고를 빠른 자동적 사고(System 1)와 느린 분석적 사고(System 2)로 구분했다. 습관적 행동은 System 1에 해당하며, 의식적 노력 없이 빠르게 수행된다. 본문에서 말하는 &lsquo;정신적 에너지 절약&rsquo;은 바로 이 System 1의 자동화 처리 덕분이다.</p>
+          <h4>인지적 부주의(Inattentional Blindness)</h4>
+          <p>심리학에서 잘 알려진 현상으로, 익숙한 환경에서 예상치 못한 자극을 인지하지 못하는 현상을 가리킨다. Simons와 Chabris의 &ldquo;보이지 않는 고릴라&rdquo; 실험이 대표적이다. 본문의 &lsquo;3년간 차가 없던 진입로에서 4년째 첫날 갑자기 차가 나오는 상황&rsquo;은 이 현상의 일상적 예시로 볼 수 있다.</p>
+          <h4>운전 사고의 역설</h4>
+          <p>교통 통계에 따르면 사고는 종종 운전자가 가장 익숙한 집 근처에서 발생한다. 본문의 논지처럼, 익숙함이 경계심을 낮추고 정보 분석을 소홀히 하게 만들기 때문이다. 이는 본문이 단순한 이론이 아니라 실제 안전 문제와 직결되어 있음을 보여준다.</p>
+          <h4>역설적 글쓰기 전략</h4>
+          <p>본문은 전형적인 &lsquo;On the one hand~ On the other hand~&rsquo; 양면 분석 구조를 취하며, 마지막에 &ldquo;안전감 자체가 약점&rdquo;이라는 역설적 결론으로 독자에게 충격을 준다. 이러한 글쓰기 방식은 수능과 내신에서 &lsquo;빈칸 추론&rsquo;, &lsquo;요지 추론&rsquo; 유형으로 자주 출제되며, 마지막 문장이 곧 주제문이 되는 경우가 많다.</p>
+        </div>
+      </div>
+
+      <!-- Tab 7: 변형문제 -->
+      <div class="tab-content" id="p3-tab7">
+        <!-- 객관식 1: 주제 -->
+        <div class="quiz-block" id="q3-1">
+          <div class="quiz-header"><span class="quiz-num">1번</span><span class="quiz-type">주제 추론</span></div>
+          <div class="quiz-question">윗글의 주제로 가장 적절한 것은?</div>
+          <div class="quiz-options">
+            <div class="quiz-option" onclick="check('q3-1',1,3)"><span class="opt-num">①</span>새로운 환경에 빠르게 적응하기 위한 학습 전략</div>
+            <div class="quiz-option" onclick="check('q3-1',2,3)"><span class="opt-num">②</span>도로 운전 시 안전 운전 수칙의 중요성</div>
+            <div class="quiz-option" onclick="check('q3-1',3,3)"><span class="opt-num">③</span>습관의 효율성과 그것이 초래하는 잠재적 위험</div>
+            <div class="quiz-option" onclick="check('q3-1',4,3)"><span class="opt-num">④</span>정신적 에너지를 효과적으로 관리하는 방법</div>
+            <div class="quiz-option" onclick="check('q3-1',5,3)"><span class="opt-num">⑤</span>이웃 간 신뢰 관계가 형성되는 심리적 과정</div>
+          </div>
+          <div class="quiz-feedback" id="fb-q3-1">정답은 ③번입니다. 본문은 습관이 에너지를 절약해주는 효율성과, 동시에 경계를 늦추게 만드는 위험성이라는 양면을 모두 다루고 있습니다.</div>
+          <button class="reset-btn" onclick="resetQuiz('q3-1',3)">↺ 다시 풀기</button>
+        </div>
+
+        <!-- 객관식 2: 빈칸 -->
+        <div class="quiz-block" id="q3-2">
+          <div class="quiz-header"><span class="quiz-num">2번</span><span class="quiz-type">빈칸 추론</span></div>
+          <div class="quiz-question">윗글의 빈칸에 들어갈 말로 가장 적절한 것은?</div>
+          <div class="quiz-passage">Our feeling of safety and control is also a __________.</div>
+          <div class="quiz-options">
+            <div class="quiz-option" onclick="check('q3-2',1,4)"><span class="opt-num">①</span>blessing</div>
+            <div class="quiz-option" onclick="check('q3-2',2,4)"><span class="opt-num">②</span>habit</div>
+            <div class="quiz-option" onclick="check('q3-2',3,4)"><span class="opt-num">③</span>cue</div>
+            <div class="quiz-option" onclick="check('q3-2',4,4)"><span class="opt-num">④</span>weakness</div>
+            <div class="quiz-option" onclick="check('q3-2',5,4)"><span class="opt-num">⑤</span>routine</div>
+          </div>
+          <div class="quiz-feedback" id="fb-q3-2">정답은 ④번입니다. 본문 전체가 &lsquo;안전감과 통제감이 오히려 약점(weakness)이 된다&rsquo;는 역설적 결론을 향해 전개되고 있습니다.</div>
+          <button class="reset-btn" onclick="resetQuiz('q3-2',4)">↺ 다시 풀기</button>
+        </div>
+
+        <!-- 객관식 3: 어법 -->
+        <div class="quiz-block" id="q3-3">
+          <div class="quiz-header"><span class="quiz-num">3번</span><span class="quiz-type">어법 오류</span></div>
+          <div class="quiz-question">밑줄 친 부분 중, 어법상 틀린 것은?</div>
+          <div class="quiz-passage">Habits provide a way to reduce the amount of mental energy <strong>① that</strong> must be expended on routine tasks. Habits also form a mindset, <strong>② which</strong> gives us cues on how to behave in certain settings. It frees us from <strong>③ having</strong> to gather all sorts of new information, from getting sidetracked. Because we are expending less energy on analyzing <strong>④ that</strong> is around us, we may be letting our mental guard down. If in three years there <strong>⑤ has never been</strong> a car coming out of the neighborhood&rsquo;s driveway, what happens on the first day of the fourth year?</div>
+          <div class="quiz-options">
+            <div class="quiz-option" onclick="check('q3-3',1,4)"><span class="opt-num">①</span>that</div>
+            <div class="quiz-option" onclick="check('q3-3',2,4)"><span class="opt-num">②</span>which</div>
+            <div class="quiz-option" onclick="check('q3-3',3,4)"><span class="opt-num">③</span>having</div>
+            <div class="quiz-option" onclick="check('q3-3',4,4)"><span class="opt-num">④</span>that</div>
+            <div class="quiz-option" onclick="check('q3-3',5,4)"><span class="opt-num">⑤</span>has never been</div>
+          </div>
+          <div class="quiz-feedback" id="fb-q3-3">정답은 ④번입니다. analyzing의 목적어절을 이끌며 선행사가 없으므로 that이 아니라 관계대명사 what이 와야 합니다. (analyzing what is around us)</div>
+          <button class="reset-btn" onclick="resetQuiz('q3-3',4)">↺ 다시 풀기</button>
+        </div>
+
+        <!-- 객관식 4: 내용불일치 -->
+        <div class="quiz-block" id="q3-4">
+          <div class="quiz-header"><span class="quiz-num">4번</span><span class="quiz-type">내용 불일치</span></div>
+          <div class="quiz-question">윗글의 내용과 일치하지 않는 것은?</div>
+          <div class="quiz-options">
+            <div class="quiz-option" onclick="check('q3-4',1,4)"><span class="opt-num">①</span>습관은 일상적 과업에 들어가는 정신적 에너지를 줄여준다.</div>
+            <div class="quiz-option" onclick="check('q3-4',2,4)"><span class="opt-num">②</span>습관은 특정 상황에서 어떻게 행동할지에 대한 단서를 제공한다.</div>
+            <div class="quiz-option" onclick="check('q3-4',3,4)"><span class="opt-num">③</span>익숙한 환경에서는 습관적 행동이 자리를 차지하게 된다.</div>
+            <div class="quiz-option" onclick="check('q3-4',4,4)"><span class="opt-num">④</span>습관은 새로운 정보 분석에 더 많은 에너지를 쓰게 만든다.</div>
+            <div class="quiz-option" onclick="check('q3-4',5,4)"><span class="opt-num">⑤</span>안전감과 통제감은 오히려 약점이 될 수도 있다.</div>
+          </div>
+          <div class="quiz-feedback" id="fb-q3-4">정답은 ④번입니다. 본문은 습관이 새로운 정보를 모으는 부담에서 우리를 자유롭게 한다고 했지, 더 많은 에너지를 쓰게 만든다고 하지 않았습니다.</div>
+          <button class="reset-btn" onclick="resetQuiz('q3-4',4)">↺ 다시 풀기</button>
+        </div>
+
+        <!-- 객관식 5: 글의 순서 -->
+        <div class="quiz-block" id="q3-5">
+          <div class="quiz-header"><span class="quiz-num">5번</span><span class="quiz-type">글의 순서</span></div>
+          <div class="quiz-question">주어진 글 다음에 이어질 글의 순서로 가장 적절한 것은?</div>
+          <div class="quiz-passage">
+            <strong>[주어진 글]</strong> Habits provide a way to reduce the amount of mental energy that must be expended on routine tasks. Habits also form a mindset, which gives us cues on how to behave in certain settings.<br><br>
+            <strong>(A)</strong> Yet on the other hand, because we are expending less energy on analyzing what is around us, we may be letting our mental guard down.<br><br>
+            <strong>(B)</strong> So when we enter a familiar setting, like the streets around our house, habitual behavior takes over. On the one hand, this is efficient: It frees us from having to gather all sorts of new information.<br><br>
+            <strong>(C)</strong> If in three years there has never been a car coming out of the neighborhood&rsquo;s driveway in the morning, what happens on the first day of the fourth year? Our feeling of safety and control is also a weakness.
+          </div>
+          <div class="quiz-options">
+            <div class="quiz-option" onclick="check('q3-5',1,3)"><span class="opt-num">①</span>(A) - (B) - (C)</div>
+            <div class="quiz-option" onclick="check('q3-5',2,3)"><span class="opt-num">②</span>(A) - (C) - (B)</div>
+            <div class="quiz-option" onclick="check('q3-5',3,3)"><span class="opt-num">③</span>(B) - (A) - (C)</div>
+            <div class="quiz-option" onclick="check('q3-5',4,3)"><span class="opt-num">④</span>(C) - (A) - (B)</div>
+            <div class="quiz-option" onclick="check('q3-5',5,3)"><span class="opt-num">⑤</span>(C) - (B) - (A)</div>
+          </div>
+          <div class="quiz-feedback" id="fb-q3-5">정답은 ③번입니다. 습관의 정의 → (B) 효율성 측면(On the one hand) → (A) 위험성 측면(Yet on the other hand) → (C) 구체적 예시와 결론의 흐름입니다.</div>
+          <button class="reset-btn" onclick="resetQuiz('q3-5',3)">↺ 다시 풀기</button>
+        </div>
+
+        <!-- 서술형 1 -->
+        <div class="essay-block">
+          <div class="essay-label">서술형 1 · 빈칸 요약</div>
+          <div class="essay-question">다음은 윗글의 요약문이다. 빈칸 (A)와 (B)에 들어갈 말을 본문에서 찾아 쓰시오.</div>
+          <div class="essay-condition">조건: 본문에 나온 단어를 그대로 사용할 것. (A)는 형용사, (B)는 명사로 작성할 것.</div>
+          <div style="background:#fafaf5; padding:14px; border-radius:4px; margin-bottom:12px; font-size:14px; line-height:1.9;">
+            While habits are <strong>(A) __________</strong> in saving our mental energy in familiar settings, they also cause us to let our mental guard down, making our feeling of safety and control a <strong>(B) __________</strong>.
+          </div>
+          <textarea placeholder="(A): ____________&#10;(B): ____________&#10;&#10;여기에 답안을 작성하세요."></textarea>
+          <button class="toggle-btn" onclick="toggleAns('ans3-1')">모범답안 보기 / 숨기기</button>
+          <div class="model-answer" id="ans3-1">
+            <span class="ma-label">모범답안</span>
+            (A) efficient &nbsp; / &nbsp; (B) weakness<br>
+            → 본문 4번째 문장 &ldquo;this is <strong>efficient</strong>&rdquo;과 마지막 문장 &ldquo;is also a <strong>weakness</strong>&rdquo;에서 확인 가능.
+          </div>
+        </div>
+
+        <!-- 서술형 2 -->
+        <div class="essay-block">
+          <div class="essay-label">서술형 2 · 영작</div>
+          <div class="essay-question">본문의 내용을 바탕으로, 습관이 가져다주는 부정적 측면(약점)이 무엇인지 영어로 서술하시오.</div>
+          <div class="essay-condition">조건: 완전한 영어 문장으로 작성할 것. 25단어 내외로 쓰며, 본문의 표현(let our mental guard down, expend less energy)을 활용할 것.</div>
+          <textarea placeholder="여기에 영어 답안을 작성하세요. (약 25단어)"></textarea>
+          <button class="toggle-btn" onclick="toggleAns('ans3-2')">모범답안 보기 / 숨기기</button>
+          <div class="model-answer" id="ans3-2">
+            <span class="ma-label">모범답안</span>
+            <em>Because we expend less energy on analyzing what is around us in familiar settings, we may let our mental guard down and fail to notice unexpected dangers.</em><br><br>
+            → 본문 5번째 문장의 표현을 그대로 활용해, 익숙한 환경에서의 에너지 절약이 곧 경계 약화로 이어진다는 내용을 정리한 답안.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PASSAGE 4 (원본 3-2 Knowledge Sharing) ============ -->
+    <section class="passage-content" id="passage-4">
+      <div class="passage-header">
+        <span class="num-badge">3-4</span>
+        <h1>Knowledge Sharing Barriers</h1>
+        <div class="subtitle">Why People Hesitate to Share What They Know</div>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="showTab(4,1)">① 전문</button>
+        <button class="tab-btn" onclick="showTab(4,2)">② 문장분석</button>
+        <button class="tab-btn" onclick="showTab(4,3)">③ 핵심단어·표현</button>
+        <button class="tab-btn" onclick="showTab(4,4)">④ 전문해석</button>
+        <button class="tab-btn" onclick="showTab(4,5)">⑤ 주제·요지</button>
+        <button class="tab-btn" onclick="showTab(4,6)">⑥ 배경지식</button>
+        <button class="tab-btn" onclick="showTab(4,7)">⑦ 변형문제</button>
+      </div>
+
+      <!-- Tab 1: 전문 -->
+      <div class="tab-content active" id="p4-tab1">
+        <div class="fulltext-box">
+          People know knowledge is power and hence make their peers dependent on them. Sometimes people do not ask others for their knowledge as they feel guilty and they try to acquire the same by themselves. Some people do not know that whatever they know will be very useful for others for innovation and accomplishing tasks. People think that if they share knowledge with others, besides getting no recognition or acknowledgment from the beneficiaries, they may be blamed for no reason if application of their knowledge fails or does not provide good results. Also, people do not get time to talk to others. Each one is busy and pressurized by deadlines, milestones and targets. Functional silos, wrong methods of acquiring knowledge, lack of knowledge about technology, too much emphasis on information systems, competitive spirit, decision making process and individual attitudes, and values are some of the barriers of knowledge sharing.
+        </div>
+      </div>
+
+      <!-- Tab 2: 문장분석 -->
+      <div class="tab-content" id="p4-tab2">
+        <div class="fulltext-box" style="margin-bottom:24px;">
+          People know knowledge is power and hence make their peers dependent on them. Sometimes people do not ask others for their knowledge as they feel guilty and they try to acquire the same by themselves. Some people do not know that whatever they know will be very useful for others for innovation and accomplishing tasks. People think that if they share knowledge with others, besides getting no recognition or acknowledgment from the beneficiaries, they may be blamed for no reason if application of their knowledge fails or does not provide good results. Also, people do not get time to talk to others. Each one is busy and pressurized by deadlines, milestones and targets. Functional silos, wrong methods of acquiring knowledge, lack of knowledge about technology, too much emphasis on information systems, competitive spirit, decision making process and individual attitudes, and values are some of the barriers of knowledge sharing.
+        </div>
+
+        <div class="sentence-block">
+          <div class="sentence-num">①</div>
+          <div class="eng-box">People know knowledge is power and hence make their peers dependent on them.</div>
+          <div class="slash-reading">People know / knowledge is power / and hence / make their peers / dependent on them.</div>
+          <div class="ko-translation">사람들은 안다 / 지식이 힘이라는 것을 / 그래서 / 그들의 동료들을 만든다 / 자신들에게 의존하도록.</div>
+          <div class="grammar-list">
+            <div class="grammar-item"><span class="label">◆ 명사절 접속사 that 생략:</span> <span class="label">▶</span> People know (<strong>that</strong>) knowledge is power <span class="label">★</span> know의 목적어절을 이끄는 that 생략됨</div>
+            <div class="grammar-item"><span class="label">◆ 5형식 make + O + 형용사:</span> <span class="label">▶</span> <strong>make</strong> their peers <strong>dependent</strong> <span class="label">★</span> &ldquo;~을 ~한 상태로 만들다&rdquo; (어법 출제)</div>
+            <div class="grammar-item"><span class="label">◆ 부사 hence:</span> <span class="label">▶</span> and <strong>hence</strong> make their peers <span class="label">★</span> &ldquo;그래서, 따라서&rdquo;, 결과를 나타내는 접속부사 (= therefore)</div>
+          </div>
+        </div>
+
+        <div class="sentence-block">
+          <div class="sentence-num">②</div>
+          <div class="eng-box">Sometimes people do not ask others for their knowledge as they feel guilty and they try to acquire the same by themselves.</div>
+          <div class="slash-reading">Sometimes / people do not ask others / for their knowledge / as they feel guilty / and they try to acquire the same / by themselves.</div>
+          <div class="ko-translation">때때로 / 사람들은 다른 사람에게 묻지 않는다 / 그들의 지식을 / 죄책감을 느끼기 때문에 / 그리고 그들은 같은 것을 얻으려고 한다 / 스스로.</div>
+          <div class="grammar-list">
+            <div class="grammar-item"><span class="label">◆ ask A for B 구문:</span> <span class="label">▶</span> <strong>ask</strong> others <strong>for</strong> their knowledge <span class="label">★</span> &ldquo;A에게 B를 요청하다&rdquo;</div>
+            <div class="grammar-item"><span class="label">◆ 이유 접속사 as:</span> <span class="label">▶</span> <strong>as</strong> they feel guilty <span class="label">★</span> &ldquo;~이기 때문에&rdquo; (cf. 양태 as &ldquo;~하는 대로&rdquo;와 구별)</div>
+            <div class="grammar-item"><span class="label">◆ 재귀대명사 강조용법:</span> <span class="label">▶</span> by <strong>themselves</strong> <span class="label">★</span> &ldquo;그들 스스로(혼자 힘으로)&rdquo;, &lsquo;by oneself&rsquo;</div>
+            <div class="grammar-item"><span class="label">◆ try to + 동사원형:</span> <span class="label">▶</span> they <strong>try to acquire</strong> <span class="label">★</span> &ldquo;~하려고 노력하다&rdquo; (cf. try ~ing &ldquo;시험삼아 해보다&rdquo;와 구별)</div>
+          </div>
+        </div>
+
+        <div class="sentence-block">
+          <div class="sentence-num">③</div>
+          <div class="eng-box">Some people do not know that whatever they know will be very useful for others for innovation and accomplishing tasks.</div>
+          <div class="slash-reading">Some people do not know / that / whatever they know / will be very useful / for others / for innovation and accomplishing tasks.</div>
+          <div class="ko-translation">어떤 사람들은 알지 못한다 / ~을 / 그들이 아는 것이 무엇이든 / 매우 유용할 것임을 / 다른 사람들에게 / 혁신과 과업 달성을 위해.</div>
+          <div class="grammar-list">
+            <div class="grammar-item"><span class="label">◆ 복합관계대명사 whatever:</span> <span class="label">▶</span> <strong>whatever</strong> they know <span class="label">★</span> &ldquo;~하는 것은 무엇이든&rdquo; = anything that</div>
+            <div class="grammar-item"><span class="label">◆ 명사절 접속사 that:</span> <span class="label">▶</span> do not know <strong>that</strong> whatever~ <span class="label">★</span> know의 목적어절을 이끄는 접속사</div>
+            <div class="grammar-item"><span class="label">◆ 명사 + 동명사 병렬:</span> <span class="label">▶</span> for <strong>innovation</strong> and <strong>accomplishing</strong> tasks <span class="label">★</span> 전치사 for 뒤 명사와 동명사가 and로 병렬 (어법 출제)</div>
+          </div>
+        </div>
+
+        <div class="sentence-block">
+          <div class="sentence-num">④</div>
+          <div class="eng-box">People think that if they share knowledge with others, besides getting no recognition or acknowledgment from the beneficiaries, they may be blamed for no reason if application of their knowledge fails or does not provide good results.</div>
+          <div class="slash-reading">People think / that / if they share knowledge with others, / besides getting no recognition or acknowledgment / from the beneficiaries, / they may be blamed for no reason / if application of their knowledge fails / or does not provide good results.</div>
+          <div class="ko-translation">사람들은 생각한다 / ~을 / 그들이 다른 사람과 지식을 공유하면, / 어떤 인정이나 감사도 받지 못하는 것 외에도 / 그 수혜자들로부터, / 그들이 이유 없이 비난받을 수도 있다고 / 그들의 지식 적용이 실패하면 / 또는 좋은 결과를 내지 못하면.</div>
+          <div class="grammar-list">
+            <div class="grammar-item"><span class="label">◆ 전치사 besides + 동명사:</span> <span class="label">▶</span> <strong>besides getting</strong> no recognition <span class="label">★</span> &ldquo;~외에도&rdquo; (cf. beside &ldquo;~옆에&rdquo;와 구별)</div>
+            <div class="grammar-item"><span class="label">◆ 조동사 + 수동태:</span> <span class="label">▶</span> they <strong>may be blamed</strong> <span class="label">★</span> &ldquo;may be + p.p.&rdquo;, &ldquo;~받을지도 모른다&rdquo;</div>
+            <div class="grammar-item"><span class="label">◆ for no reason (관용구):</span> <span class="label">▶</span> blamed <strong>for no reason</strong> <span class="label">★</span> &ldquo;아무 이유 없이, 까닭 없이&rdquo;</div>
+            <div class="grammar-item"><span class="label">◆ 조건절 if + 등위접속사 or:</span> <span class="label">▶</span> <strong>if</strong> application fails <strong>or</strong> does not provide <span class="label">★</span> 두 동사가 or로 병렬 연결</div>
+          </div>
+        </div>
+
+        <div class="sentence-block">
+          <div class="sentence-num">⑤</div>
+          <div class="eng-box">Also, people do not get time to talk to others.</div>
+          <div class="slash-reading">Also, / people do not get time / to talk to others.</div>
+          <div class="ko-translation">또한, / 사람들은 시간을 갖지 못한다 / 다른 사람과 이야기할.</div>
+          <div class="grammar-list">
+            <div class="grammar-item"><span class="label">◆ to부정사 형용사적 용법:</span> <span class="label">▶</span> time <strong>to talk</strong> <span class="label">★</span> 명사 time을 수식, &ldquo;~할 시간&rdquo;</div>
+            <div class="grammar-item"><span class="label">◆ talk to vs talk with:</span> <span class="label">▶</span> <strong>talk to</strong> others <span class="label">★</span> 일방적 대화 함의 가능, talk with는 상호 대화</div>
+          </div>
+        </div>
+
+        <div class="sentence-block">
+          <div class="sentence-num">⑥</div>
+          <div class="eng-box">Each one is busy and pressurized by deadlines, milestones and targets.</div>
+          <div class="slash-reading">Each one is busy / and pressurized / by deadlines, milestones and targets.</div>
+          <div class="ko-translation">각자는 바쁘다 / 그리고 압박을 받고 있다 / 마감일, 중간 목표, 그리고 (최종) 목표에 의해.</div>
+          <div class="grammar-list">
+            <div class="grammar-item"><span class="label">◆ 형용사 + and + 과거분사 병렬:</span> <span class="label">▶</span> is <strong>busy</strong> and <strong>pressurized</strong> <span class="label">★</span> 형용사와 과거분사가 보어로 병렬 사용</div>
+            <div class="grammar-item"><span class="label">◆ Each + 단수동사:</span> <span class="label">▶</span> <strong>Each one is</strong> <span class="label">★</span> each는 항상 단수 취급 (어법 출제)</div>
+            <div class="grammar-item"><span class="label">◆ 수동태 + by:</span> <span class="label">▶</span> pressurized <strong>by</strong> deadlines <span class="label">★</span> &ldquo;~에 의해 압박받다&rdquo;, 행위자 명시</div>
+          </div>
+        </div>
+
+        <div class="sentence-block">
+          <div class="sentence-num">⑦</div>
+          <div class="eng-box">Functional silos, wrong methods of acquiring knowledge, lack of knowledge about technology, too much emphasis on information systems, competitive spirit, decision making process and individual attitudes, and values are some of the barriers of knowledge sharing.</div>
+          <div class="slash-reading">Functional silos, / wrong methods of acquiring knowledge, / lack of knowledge about technology, / too much emphasis on information systems, / competitive spirit, / decision making process and individual attitudes, / and values / are some of the barriers / of knowledge sharing.</div>
+          <div class="ko-translation">기능별 사일로, / 지식 습득의 잘못된 방법들, / 기술에 대한 지식 부족, / 정보 시스템에 대한 지나친 강조, / 경쟁심, / 의사결정 과정과 개인의 태도, / 그리고 가치관이 / 일부 장벽들이다 / 지식 공유의.</div>
+          <div class="grammar-list">
+            <div class="grammar-item"><span class="label">◆ 긴 주어 + 복수동사:</span> <span class="label">▶</span> Functional silos, ..., and values <strong>are</strong> <span class="label">★</span> 여러 명사구가 and로 병렬 → 복수 주어 → 복수동사</div>
+            <div class="grammar-item"><span class="label">◆ 전치사 of + 동명사:</span> <span class="label">▶</span> methods <strong>of acquiring</strong> <span class="label">★</span> &ldquo;~하는 방법&rdquo;, 전치사 뒤 동명사 (어법 출제)</div>
+            <div class="grammar-item"><span class="label">◆ some of + 한정 복수명사:</span> <span class="label">▶</span> <strong>some of the barriers</strong> <span class="label">★</span> &ldquo;~중 일부&rdquo;, of 뒤에 한정사(the) 필수</div>
+            <div class="grammar-item"><span class="label">◆ 복합명사 구조:</span> <span class="label">▶</span> <strong>decision making process</strong>, <strong>information systems</strong> <span class="label">★</span> 명사가 연속으로 결합하여 하나의 개념 형성</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: 핵심단어 -->
+      <div class="tab-content" id="p4-tab3">
+        <div class="word-list">
+          <div class="word-item"><span class="word">peer</span><span class="pos">n.</span><span class="meaning">동료, 또래</span><span class="derivatives">파생어: peer pressure 또래 압력 / peer group 또래 집단</span></div>
+          <div class="word-item"><span class="word">dependent on</span><span class="pos">adj.</span><span class="meaning">~에 의존하는</span><span class="derivatives">파생어: depend (v.) 의존하다 / dependence (n.) 의존</span></div>
+          <div class="word-item"><span class="word">hence</span><span class="pos">adv.</span><span class="meaning">그래서, 따라서</span><span class="derivatives">파생어: 동의어: therefore, thus</span></div>
+          <div class="word-item"><span class="word">acquire</span><span class="pos">v.</span><span class="meaning">습득하다, 얻다</span><span class="derivatives">파생어: acquisition (n.) 습득 / acquired (adj.) 후천적인</span></div>
+          <div class="word-item"><span class="word">guilty</span><span class="pos">adj.</span><span class="meaning">죄책감을 느끼는, 죄가 있는</span><span class="derivatives">파생어: guilt (n.) 죄책감 / guiltily (adv.) 죄책감을 느끼며</span></div>
+          <div class="word-item"><span class="word">innovation</span><span class="pos">n.</span><span class="meaning">혁신</span><span class="derivatives">파생어: innovate (v.) 혁신하다 / innovative (adj.) 혁신적인</span></div>
+          <div class="word-item"><span class="word">accomplish</span><span class="pos">v.</span><span class="meaning">달성하다, 성취하다</span><span class="derivatives">파생어: accomplishment (n.) 성취 / accomplished (adj.) 능숙한</span></div>
+          <div class="word-item"><span class="word">recognition</span><span class="pos">n.</span><span class="meaning">인정, 인식</span><span class="derivatives">파생어: recognize (v.) 인식하다 / recognizable (adj.) 알아볼 수 있는</span></div>
+          <div class="word-item"><span class="word">acknowledgment</span><span class="pos">n.</span><span class="meaning">인정, 감사 표시</span><span class="derivatives">파생어: acknowledge (v.) 인정하다</span></div>
+          <div class="word-item"><span class="word">beneficiary</span><span class="pos">n.</span><span class="meaning">수혜자</span><span class="derivatives">파생어: benefit (v./n.) 이익을 보다 / beneficial (adj.) 유익한</span></div>
+          <div class="word-item"><span class="word">blame</span><span class="pos">v.</span><span class="meaning">비난하다, 탓하다</span><span class="derivatives">파생어: blame (n.) 비난 / blameless (adj.) 비난할 데 없는</span></div>
+          <div class="word-item"><span class="word">application</span><span class="pos">n.</span><span class="meaning">적용, 응용</span><span class="derivatives">파생어: apply (v.) 적용하다 / applicable (adj.) 적용 가능한</span></div>
+          <div class="word-item"><span class="word">pressurize</span><span class="pos">v.</span><span class="meaning">압박을 가하다</span><span class="derivatives">파생어: pressure (n.) 압박 / pressured (adj.) 압박을 받는</span></div>
+          <div class="word-item"><span class="word">deadline</span><span class="pos">n.</span><span class="meaning">마감 기한</span><span class="derivatives">파생어: meet a deadline 마감을 지키다</span></div>
+          <div class="word-item"><span class="word">milestone</span><span class="pos">n.</span><span class="meaning">중간 목표, 이정표</span><span class="derivatives">파생어: 비유적으로 &ldquo;중요한 사건&rdquo;</span></div>
+          <div class="word-item"><span class="word">functional silo</span><span class="pos">n.phr.</span><span class="meaning">기능별 사일로 (부서 간 단절)</span><span class="derivatives">파생어: functional (adj.) 기능적인 / silo (n.) 사일로, 격리된 구조</span></div>
+          <div class="word-item"><span class="word">emphasis</span><span class="pos">n.</span><span class="meaning">강조, 중점</span><span class="derivatives">파생어: emphasize (v.) 강조하다 / emphatic (adj.) 단호한</span></div>
+          <div class="word-item"><span class="word">competitive spirit</span><span class="pos">n.phr.</span><span class="meaning">경쟁심</span><span class="derivatives">파생어: compete (v.) 경쟁하다 / competition (n.) 경쟁</span></div>
+          <div class="word-item"><span class="word">barrier</span><span class="pos">n.</span><span class="meaning">장벽, 장애물</span><span class="derivatives">파생어: 동의어: obstacle, hindrance</span></div>
+        </div>
+      </div>
+
+      <!-- Tab 4: 전문해석 -->
+      <div class="tab-content" id="p4-tab4">
+        <div class="translation-box">
+          사람들은 지식이 곧 힘이라는 사실을 알고 있기 때문에, 동료들을 자신에게 의존하도록 만든다. 어떤 때는 사람들이 죄책감을 느껴 다른 사람에게 지식을 묻지 않고 스스로 그것을 얻으려고 한다. 어떤 사람들은 자신이 알고 있는 것이 무엇이든 다른 사람들의 혁신과 과업 수행에 매우 유용하다는 사실 자체를 알지 못한다. 사람들은 만약 자신이 지식을 공유하면, 수혜자로부터 어떤 인정이나 감사도 받지 못하는 것은 물론, 그 지식의 적용이 실패하거나 좋은 결과를 내지 못할 경우에는 까닭 없이 비난받을 수도 있다고 생각한다. 또한 사람들은 다른 사람과 이야기할 시간조차 갖지 못한다. 각자가 마감일, 중간 목표, 최종 목표에 쫓겨 바쁘고 압박을 받고 있다. 부서 간 단절(기능별 사일로), 잘못된 지식 습득 방법, 기술에 대한 지식 부족, 정보 시스템에 대한 지나친 강조, 경쟁심, 의사결정 과정과 개인의 태도, 그리고 가치관 등이 지식 공유를 가로막는 일부 장벽들이다.
+        </div>
+      </div>
+
+      <!-- Tab 5: 주제·요지 -->
+      <div class="tab-content" id="p4-tab5">
+        <div class="topic-card">
+          <h3>TOPIC · 주제</h3>
+          <div class="topic-content">조직 내 지식 공유를 가로막는 다양한 심리적·구조적 장벽들</div>
+        </div>
+        <div class="topic-card">
+          <h3>MAIN IDEA · 요지</h3>
+          <div class="topic-content">사람들은 지식이 곧 힘이라는 인식, 비난받을 두려움, 시간 부족 등 여러 심리적 이유와 부서 간 단절·경쟁심 같은 구조적 이유로 인해 자신의 지식을 동료와 공유하지 않으려 한다.</div>
+        </div>
+        <div class="structure-flow">
+          <h3 style="font-family:'Playfair Display',serif; color:#c8a84b; font-size:15px; margin-bottom:14px; letter-spacing:1px;">STRUCTURE · 구조 흐름</h3>
+          <div class="structure-step"><span class="step-label">[도입]</span> &ldquo;지식이 힘&rdquo; 인식 → 동료를 의존하게 만들려는 동기</div>
+          <div class="structure-step"><span class="step-label">[전개1]</span> 심리적 장벽: 죄책감, 자신의 지식 가치 인식 부족, 비난에 대한 두려움</div>
+          <div class="structure-step"><span class="step-label">[전개2]</span> 시간적 장벽: 마감일·목표에 쫓겨 대화할 시간 부족</div>
+          <div class="structure-step"><span class="step-label">[결론]</span> 구조적·문화적 장벽 종합 나열: 사일로, 경쟁심, 의사결정 과정, 개인의 태도와 가치관</div>
+        </div>
+      </div>
+
+      <!-- Tab 6: 배경지식 -->
+      <div class="tab-content" id="p4-tab6">
+        <div class="bg-knowledge">
+          <h4>&ldquo;지식이 곧 힘이다(Knowledge is power)&rdquo;</h4>
+          <p>이 격언은 17세기 영국 철학자 Francis Bacon에게서 유래되었으며, 지식이 개인의 영향력과 권력의 원천이 된다는 사상을 담고 있다. 본문에서 사람들이 지식을 공유하지 않는 이유로 이 격언이 인용되는 까닭은, 지식을 독점할수록 자신의 입지가 강화된다고 믿는 심리가 작동하기 때문이다.</p>
+          <h4>지식경영(Knowledge Management)과 사일로 효과</h4>
+          <p>본문에 등장하는 &lsquo;functional silos&rsquo;는 기업 경영 용어로, 부서끼리 정보를 공유하지 않고 자신들만의 곡식 저장고(사일로)에 갇혀 있는 현상을 말한다. 사일로 효과가 심화되면 조직 전체의 학습과 혁신 능력이 저하된다. 현대 지식경영(KM)의 핵심 과제 중 하나가 바로 이 사일로를 무너뜨리는 것이다.</p>
+          <h4>심리적 안전감(Psychological Safety)</h4>
+          <p>Harvard 교수 Amy Edmondson이 제시한 개념으로, &ldquo;실수해도 비난받지 않는다&rdquo;는 조직 분위기를 의미한다. 본문에서 &lsquo;지식 적용 실패 시 비난받을 두려움&rsquo;이 공유를 막는다는 내용은, 심리적 안전감이 부족한 조직일수록 지식 공유가 일어나지 않음을 뒷받침한다.</p>
+          <h4>경쟁 vs 협력의 딜레마</h4>
+          <p>본문이 지적하는 &lsquo;competitive spirit(경쟁심)&rsquo;은 조직 내 지식 공유의 가장 큰 적이다. 동료가 잠재적 경쟁자로 인식되면, 자신의 지식 공유는 곧 경쟁에서 불리해지는 행위가 되기 때문이다. 따라서 많은 기업이 평가·보상 시스템을 협력 중심으로 재설계하는 노력을 기울이고 있다.</p>
+          <h4>나열형 구조의 글 읽기 전략</h4>
+          <p>본문은 지식 공유의 장벽을 &lsquo;여러 항목으로 나열&rsquo;하는 전형적인 열거 구조를 취한다. 이런 글에서는 마지막 문장에서 항목들을 종합적으로 요약하는 경우가 많으므로, 마지막 문장을 주제 파악의 핵심 단서로 활용하는 것이 좋다.</p>
+        </div>
+      </div>
+
+      <!-- Tab 7: 변형문제 -->
+      <div class="tab-content" id="p4-tab7">
+        <!-- 객관식 1: 주제 -->
+        <div class="quiz-block" id="q4-1">
+          <div class="quiz-header"><span class="quiz-num">1번</span><span class="quiz-type">주제 추론</span></div>
+          <div class="quiz-question">윗글의 주제로 가장 적절한 것은?</div>
+          <div class="quiz-options">
+            <div class="quiz-option" onclick="check('q4-1',1,4)"><span class="opt-num">①</span>조직 내 의사결정 절차를 개선하는 다양한 방법</div>
+            <div class="quiz-option" onclick="check('q4-1',2,4)"><span class="opt-num">②</span>지식 습득에 있어 정보 기술의 결정적 역할</div>
+            <div class="quiz-option" onclick="check('q4-1',3,4)"><span class="opt-num">③</span>마감일과 목표 관리를 통한 업무 효율 향상</div>
+            <div class="quiz-option" onclick="check('q4-1',4,4)"><span class="opt-num">④</span>사람들이 자신의 지식을 공유하지 않는 다양한 이유</div>
+            <div class="quiz-option" onclick="check('q4-1',5,4)"><span class="opt-num">⑤</span>혁신을 위한 부서 간 협업 강화 전략</div>
+          </div>
+          <div class="quiz-feedback" id="fb-q4-1">정답은 ④번입니다. 본문은 사람들이 지식을 공유하지 않는 심리적·구조적 이유들을 나열하여 제시하고 있습니다.</div>
+          <button class="reset-btn" onclick="resetQuiz('q4-1',4)">↺ 다시 풀기</button>
+        </div>
+
+        <!-- 객관식 2: 빈칸 -->
+        <div class="quiz-block" id="q4-2">
+          <div class="quiz-header"><span class="quiz-num">2번</span><span class="quiz-type">빈칸 추론</span></div>
+          <div class="quiz-question">윗글의 빈칸에 들어갈 말로 가장 적절한 것은?</div>
+          <div class="quiz-passage">People know knowledge is power and hence make their peers __________ on them.</div>
+          <div class="quiz-options">
+            <div class="quiz-option" onclick="check('q4-2',1,3)"><span class="opt-num">①</span>independent</div>
+            <div class="quiz-option" onclick="check('q4-2',2,3)"><span class="opt-num">②</span>competitive</div>
+            <div class="quiz-option" onclick="check('q4-2',3,3)"><span class="opt-num">③</span>dependent</div>
+            <div class="quiz-option" onclick="check('q4-2',4,3)"><span class="opt-num">④</span>guilty</div>
+            <div class="quiz-option" onclick="check('q4-2',5,3)"><span class="opt-num">⑤</span>busy</div>
+          </div>
+          <div class="quiz-feedback" id="fb-q4-2">정답은 ③번입니다. &lsquo;지식이 힘&rsquo;이라는 인식 때문에 동료들을 자신에게 &lsquo;의존하게(dependent)&rsquo; 만든다는 본문 첫 문장의 핵심 표현입니다.</div>
+          <button class="reset-btn" onclick="resetQuiz('q4-2',3)">↺ 다시 풀기</button>
+        </div>
+
+        <!-- 객관식 3: 어법 -->
+        <div class="quiz-block" id="q4-3">
+          <div class="quiz-header"><span class="quiz-num">3번</span><span class="quiz-type">어법 오류</span></div>
+          <div class="quiz-question">밑줄 친 부분 중, 어법상 틀린 것은?</div>
+          <div class="quiz-passage">People know knowledge is power and hence make their peers <strong>① dependent</strong> on them. Sometimes people do not ask others for their knowledge <strong>② as</strong> they feel guilty. Some people do not know that <strong>③ whatever</strong> they know will be very useful for others for innovation and <strong>④ accomplish</strong> tasks. People think that if they share knowledge with others, they may <strong>⑤ be blamed</strong> for no reason if application of their knowledge fails.</div>
+          <div class="quiz-options">
+            <div class="quiz-option" onclick="check('q4-3',1,4)"><span class="opt-num">①</span>dependent</div>
+            <div class="quiz-option" onclick="check('q4-3',2,4)"><span class="opt-num">②</span>as</div>
+            <div class="quiz-option" onclick="check('q4-3',3,4)"><span class="opt-num">③</span>whatever</div>
+            <div class="quiz-option" onclick="check('q4-3',4,4)"><span class="opt-num">④</span>accomplish</div>
+            <div class="quiz-option" onclick="check('q4-3',5,4)"><span class="opt-num">⑤</span>be blamed</div>
+          </div>
+          <div class="quiz-feedback" id="fb-q4-3">정답은 ④번입니다. 전치사 for 뒤에서 innovation(명사)과 병렬을 이루어야 하므로 동명사 accomplishing이 되어야 합니다. (for innovation and accomplishing tasks)</div>
+          <button class="reset-btn" onclick="resetQuiz('q4-3',4)">↺ 다시 풀기</button>
+        </div>
+
+        <!-- 객관식 4: 내용불일치 -->
+        <div class="quiz-block" id="q4-4">
+          <div class="quiz-header"><span class="quiz-num">4번</span><span class="quiz-type">내용 불일치</span></div>
+          <div class="quiz-question">윗글의 내용과 일치하지 않는 것은?</div>
+          <div class="quiz-options">
+            <div class="quiz-option" onclick="check('q4-4',1,3)"><span class="opt-num">①</span>사람들은 동료들을 자신에게 의존하게 만들려는 경향이 있다.</div>
+            <div class="quiz-option" onclick="check('q4-4',2,3)"><span class="opt-num">②</span>어떤 사람들은 자신의 지식이 타인에게 유용한 줄 모른다.</div>
+            <div class="quiz-option" onclick="check('q4-4',3,3)"><span class="opt-num">③</span>지식 공유에 대해 수혜자들은 항상 충분한 감사를 표한다.</div>
+            <div class="quiz-option" onclick="check('q4-4',4,3)"><span class="opt-num">④</span>사람들은 마감일과 목표 때문에 대화할 시간이 부족하다.</div>
+            <div class="quiz-option" onclick="check('q4-4',5,3)"><span class="opt-num">⑤</span>경쟁심과 부서 간 단절은 지식 공유의 장벽이 된다.</div>
+          </div>
+          <div class="quiz-feedback" id="fb-q4-4">정답은 ③번입니다. 본문은 오히려 지식을 공유해도 수혜자들로부터 &lsquo;어떤 인정이나 감사도 받지 못한다(no recognition or acknowledgment)&rsquo;고 명시하고 있습니다.</div>
+          <button class="reset-btn" onclick="resetQuiz('q4-4',3)">↺ 다시 풀기</button>
+        </div>
+
+        <!-- 객관식 5: 글의 순서 -->
+        <div class="quiz-block" id="q4-5">
+          <div class="quiz-header"><span class="quiz-num">5번</span><span class="quiz-type">글의 순서</span></div>
+          <div class="quiz-question">주어진 글 다음에 이어질 글의 순서로 가장 적절한 것은?</div>
+          <div class="quiz-passage">
+            <strong>[주어진 글]</strong> People know knowledge is power and hence make their peers dependent on them. Sometimes people do not ask others for their knowledge as they feel guilty and they try to acquire the same by themselves.<br><br>
+            <strong>(A)</strong> Also, people do not get time to talk to others. Each one is busy and pressurized by deadlines, milestones and targets.<br><br>
+            <strong>(B)</strong> Some people do not know that whatever they know will be very useful for others for innovation and accomplishing tasks. People think that if they share knowledge with others, they may be blamed for no reason if application of their knowledge fails.<br><br>
+            <strong>(C)</strong> Functional silos, wrong methods of acquiring knowledge, lack of knowledge about technology, too much emphasis on information systems, competitive spirit, and individual attitudes are some of the barriers of knowledge sharing.
+          </div>
+          <div class="quiz-options">
+            <div class="quiz-option" onclick="check('q4-5',1,3)"><span class="opt-num">①</span>(A) - (B) - (C)</div>
+            <div class="quiz-option" onclick="check('q4-5',2,3)"><span class="opt-num">②</span>(A) - (C) - (B)</div>
+            <div class="quiz-option" onclick="check('q4-5',3,3)"><span class="opt-num">③</span>(B) - (A) - (C)</div>
+            <div class="quiz-option" onclick="check('q4-5',4,3)"><span class="opt-num">④</span>(C) - (A) - (B)</div>
+            <div class="quiz-option" onclick="check('q4-5',5,3)"><span class="opt-num">⑤</span>(C) - (B) - (A)</div>
+          </div>
+          <div class="quiz-feedback" id="fb-q4-5">정답은 ③번입니다. 주어진 글(심리적 이유1) → (B) 가치 인식 부족·비난 두려움(심리적 이유2) → (A) 시간 부족(시간적 이유) → (C) 구조적 장벽 종합 나열의 흐름입니다.</div>
+          <button class="reset-btn" onclick="resetQuiz('q4-5',3)">↺ 다시 풀기</button>
+        </div>
+
+        <!-- 서술형 1 -->
+        <div class="essay-block">
+          <div class="essay-label">서술형 1 · 빈칸 요약</div>
+          <div class="essay-question">다음은 윗글의 요약문이다. 빈칸 (A)와 (B)에 들어갈 말을 본문에서 찾아 쓰시오.</div>
+          <div class="essay-condition">조건: 본문에 나온 단어를 그대로 사용할 것. (A)는 형용사, (B)는 명사로 작성할 것.</div>
+          <div style="background:#fafaf5; padding:14px; border-radius:4px; margin-bottom:12px; font-size:14px; line-height:1.9;">
+            Knowledge sharing is hindered because people want to make their peers <strong>(A) __________</strong> on them, fear unfair criticism, lack time, and face structural <strong>(B) __________</strong> such as functional silos and competitive spirit.
+          </div>
+          <textarea placeholder="(A): ____________&#10;(B): ____________&#10;&#10;여기에 답안을 작성하세요."></textarea>
+          <button class="toggle-btn" onclick="toggleAns('ans4-1')">모범답안 보기 / 숨기기</button>
+          <div class="model-answer" id="ans4-1">
+            <span class="ma-label">모범답안</span>
+            (A) dependent &nbsp; / &nbsp; (B) barriers<br>
+            → 본문 첫 문장 &ldquo;make their peers <strong>dependent</strong> on them&rdquo;과 마지막 문장 &ldquo;some of the <strong>barriers</strong> of knowledge sharing&rdquo;에서 확인 가능.
+          </div>
+        </div>
+
+        <!-- 서술형 2 -->
+        <div class="essay-block">
+          <div class="essay-label">서술형 2 · 영작</div>
+          <div class="essay-question">본문에 따르면, 사람들이 자신의 지식을 다른 사람과 공유하지 않으려는 주요 이유 두 가지를 영어로 서술하시오.</div>
+          <div class="essay-condition">조건: 완전한 영어 문장으로 작성할 것. 30단어 내외로 쓰며, 본문의 표현(recognition, blamed)을 활용할 것.</div>
+          <textarea placeholder="여기에 영어 답안을 작성하세요. (약 30단어)"></textarea>
+          <button class="toggle-btn" onclick="toggleAns('ans4-2')">모범답안 보기 / 숨기기</button>
+          <div class="model-answer" id="ans4-2">
+            <span class="ma-label">모범답안</span>
+            <em>People do not share their knowledge because they may get no recognition from the beneficiaries and they may be blamed for no reason if the application of their knowledge fails.</em><br><br>
+            → 본문 4번째 문장의 두 가지 이유(인정 받지 못함 + 까닭 없이 비난받을 두려움)를 활용한 답안.
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+<script>
+function showPassage(n) {
+  var items = document.querySelectorAll('.passage-item');
+  for (var i = 0; i < items.length; i++) items[i].classList.remove('active');
+  items[n-1].classList.add('active');
+  var contents = document.querySelectorAll('.passage-content');
+  for (var i = 0; i < contents.length; i++) contents[i].classList.remove('active');
+  document.getElementById('passage-' + n).classList.add('active');
+  showTab(n, 1);
+  window.scrollTo(0, 0);
+}
+
+function showTab(passageNum, tabNum) {
+  var tabBtns = document.querySelectorAll('#passage-' + passageNum + ' .tab-btn');
+  for (var i = 0; i < tabBtns.length; i++) tabBtns[i].classList.remove('active');
+  tabBtns[tabNum - 1].classList.add('active');
+  var tabContents = document.querySelectorAll('#passage-' + passageNum + ' .tab-content');
+  for (var i = 0; i < tabContents.length; i++) tabContents[i].classList.remove('active');
+  document.getElementById('p' + passageNum + '-tab' + tabNum).classList.add('active');
+}
+
+function check(quizId, selected, correct) {
+  var options = document.querySelectorAll('#' + quizId + ' .quiz-option');
+  for (var i = 0; i < options.length; i++) {
+    options[i].classList.remove('correct', 'wrong');
+    options[i].onclick = null;
+  }
+  var fb = document.getElementById('fb-' + quizId);
+  if (selected === correct) {
+    options[selected - 1].classList.add('correct');
+    fb.className = 'quiz-feedback correct show';
+  } else {
+    options[selected - 1].classList.add('wrong');
+    options[correct - 1].classList.add('correct');
+    fb.className = 'quiz-feedback wrong show';
+  }
+}
+
+function resetQuiz(quizId, correct) {
+  var options = document.querySelectorAll('#' + quizId + ' .quiz-option');
+  for (var i = 0; i < options.length; i++) {
+    options[i].classList.remove('correct', 'wrong');
+    (function(idx) {
+      options[idx].onclick = function() { check(quizId, idx + 1, correct); };
+    })(i);
+  }
+  var fb = document.getElementById('fb-' + quizId);
+  fb.classList.remove('show');
+}
+
+function toggleAns(id) {
+  var el = document.getElementById(id);
+  el.classList.toggle('show');
+}
+</script>
+</body>
+</html>
